@@ -8,7 +8,8 @@
 @if (SignInManager.IsSignedIn(User))
 {
     var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-    var nickname = await Db.Profiles.Where(p => p.UserId == userId).Select(p => p.DisplayName).FirstOrDefaultAsync();
+    var nickname = Context.Items[Escape_room.Security.RequireProfileAttribute.NicknameKey] as string
+        ?? await Db.Profiles.Where(p => p.UserId == userId).Select(p => p.DisplayName).FirstOrDefaultAsync();
     <li class="nav-item">
         <a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Nickname, email, password and personal data">@(nickname ?? "Account")</a>
     </li>

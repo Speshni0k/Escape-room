@@ -32,7 +32,6 @@ namespace Escape_room.Controllers
             if (TempData["Puzzle"] is int puzzleId && room!.Zones.FirstOrDefault(z => z.Id == puzzleId) is { } pz && GameEngine.IsPuzzle(pz.Type))
                 puzzle = new PuzzleView(pz.Id, pz.Name, pz.Type, pz.Text, ZoneRules.SplitOptions(pz.Options));
 
-            var inventoryIds = run!.Inventory.Select(i => i.ItemId).ToList();
             return View(new PlayModel
             {
                 Run = run,
@@ -41,7 +40,7 @@ namespace Escape_room.Controllers
                 RoomNumber = rooms.IndexOf(room!.Order) + 1,
                 RoomCount = rooms.Count,
                 SecondsLeft = Math.Max(0, (int)Math.Ceiling((GameEngine.Deadline(run, run.Quest) - DateTime.UtcNow).TotalSeconds)),
-                Inventory = await db.Items.AsNoTracking().Where(i => inventoryIds.Contains(i.Id)).OrderBy(i => i.Name).ToListAsync(),
+                Inventory = run.Inventory.Select(i => i.Item).OrderBy(i => i.Name).ToList(),
                 HintsShown = hints.Take(GameEngine.HintsTaken(run, room!)).ToList(),
                 HintsLeft = hints.Count - GameEngine.HintsTaken(run, room!),
                 Message = TempData["Message"] as string,
@@ -159,10 +158,11 @@ namespace Escape_room.Controllers
         {
             var run = await db.Runs
                 .Include(r => r.Quest)
-                .Include(r => r.Inventory)
+                .Include(r => r.Inventory).ThenInclude(i => i.Item)
                 .Include(r => r.ZoneStates)
                 .Include(r => r.RoomHints)
-                .AsSplitQuery()
+                // One round trip to the database instead of four: the lists are short, so the joined rows stay few.
+                .AsSingleQuery()
                 .FirstOrDefaultAsync(r => r.Id == runId && r.UserId == UserId);
             if (run == null || !QuestAccess.CanSee(run.Quest, UserId, User.IsInRole(Roles.Admin))) return (null, null, NotFound());
             if (run.Status != RunStatus.InProgress) return (null, null, RedirectToAction(nameof(Result), new { runId }));
