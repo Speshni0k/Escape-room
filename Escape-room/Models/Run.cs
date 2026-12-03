@@ -15,6 +15,7 @@ namespace Escape_room.Models
         public DateTime? FinishedAt { get; set; }
         public RunStatus Status { get; set; }
         public int CurrentRoomOrder { get; set; }
+        public int MaxRoomOrder { get; set; }        // furthest room reached; any room up to it can be revisited
         public int HintsUsed { get; set; }
         public int HintsUsedInRoom { get; set; }
         public int SequenceProgress { get; set; }   // Step zones clicked correctly in the current room

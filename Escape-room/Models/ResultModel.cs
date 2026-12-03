@@ -7,5 +7,7 @@ namespace Escape_room.Models
         public TimeSpan Time { get; init; }
         public int? Rank { get; init; }
         public required List<LeaderboardRow> Leaderboard { get; init; }
+        public bool CanRate { get; init; }
+        public int? MyStars { get; init; }
     }
 }

@@ -121,6 +121,7 @@ namespace Escape_room.Services
             return true;
         }
 
+        // Rooms need their Zones loaded, so a revisited room remembers its solved mechanism.
         public static void AdvanceRoom(Run run, IEnumerable<Room> rooms, DateTime now)
         {
             var next = rooms.Where(r => r.Order > run.CurrentRoomOrder).OrderBy(r => r.Order).FirstOrDefault();
@@ -130,9 +131,25 @@ namespace Escape_room.Services
                 run.FinishedAt = now;
                 return;
             }
-            run.CurrentRoomOrder = next.Order;
-            run.SequenceProgress = 0;
-            run.MechanismSolved = false;
+            EnterRoom(run, next);
+        }
+
+        // Walking back into a room the player already reached, e.g. to fetch an item they left behind.
+        public static bool GoBack(Run run, Room room)
+        {
+            if (room.Order > Math.Max(run.MaxRoomOrder, run.CurrentRoomOrder)) return false;
+            EnterRoom(run, room);
+            return true;
+        }
+
+        private static void EnterRoom(Run run, Room room)
+        {
+            run.MaxRoomOrder = Math.Max(Math.Max(run.MaxRoomOrder, run.CurrentRoomOrder), room.Order);
+            run.CurrentRoomOrder = room.Order;
+            // The mechanism state lives on its zones (marked solved when it fired), so it survives leaving the room.
+            var mechanism = room.Zones.Where(z => z.Type is ZoneType.Step or ZoneType.Switch).ToList();
+            run.MechanismSolved = mechanism.Count > 0 && mechanism.All(z => Peek(run, z)?.IsSolved == true);
+            run.SequenceProgress = run.MechanismSolved ? mechanism.Count(z => z.Type == ZoneType.Step) : 0;
             run.HintsUsedInRoom = 0;
         }
 
@@ -167,6 +184,7 @@ namespace Escape_room.Services
             if (!switches.All(s => (Peek(run, s)?.IsOn ?? false) == s.SwitchTarget)) return null;
 
             run.MechanismSolved = true;
+            foreach (var z in room.Zones.Where(z => z.Type is ZoneType.Step or ZoneType.Switch)) State(run, z).IsSolved = true;
             if (room.MechanismGivesItemId is int item) Give(run, item);
             return new(room.MechanismText ?? "Something clicks somewhere in the room.", OutcomeKind.Success,
                 RoomCompleted: room.MechanismCompletesRoom);

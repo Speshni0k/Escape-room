@@ -43,8 +43,8 @@ namespace Escape_room.Services
         }
 
         // Decodes and re-encodes the picture as WebP. This drops EXIF (GPS location, camera data) and anything
-        // hidden in the file, and shrinks very large images.
-        // shortcut: EXIF rotation is not applied, so sideways phone photos stay sideways; fix if players upload photos.
+        // hidden in the file, and shrinks very large images. Phone photos are turned upright first, because
+        // the EXIF orientation that told viewers how to rotate them is dropped too.
         public static byte[]? ReEncode(byte[] bytes)
         {
             using var data = SKData.CreateCopy(bytes);
@@ -53,8 +53,10 @@ namespace Escape_room.Services
             var info = codec.Info;
             if (info.Width <= 0 || info.Height <= 0 || (long)info.Width * info.Height > MaxPixels) return null;
 
-            using var decoded = SKBitmap.Decode(codec);
-            if (decoded == null) return null;
+            using var raw = SKBitmap.Decode(codec);
+            if (raw == null) return null;
+            using var upright = codec.EncodedOrigin == SKEncodedOrigin.TopLeft ? null : Orient(raw, codec.EncodedOrigin);
+            var decoded = upright ?? raw;
 
             var bitmap = decoded;
             SKBitmap? resized = null;
@@ -72,6 +74,27 @@ namespace Escape_room.Services
             {
                 return encoded?.ToArray();
             }
+        }
+
+        // Applies an EXIF orientation so the picture looks the way the camera meant it.
+        public static SKBitmap Orient(SKBitmap src, SKEncodedOrigin origin)
+        {
+            var swap = origin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
+            var dst = new SKBitmap(swap ? src.Height : src.Width, swap ? src.Width : src.Height);
+            using var canvas = new SKCanvas(dst);
+            switch (origin)
+            {
+                case SKEncodedOrigin.TopRight: canvas.Translate(dst.Width, 0); canvas.Scale(-1, 1); break;
+                case SKEncodedOrigin.BottomRight: canvas.Translate(dst.Width, dst.Height); canvas.RotateDegrees(180); break;
+                case SKEncodedOrigin.BottomLeft: canvas.Translate(0, dst.Height); canvas.Scale(1, -1); break;
+                case SKEncodedOrigin.LeftTop: canvas.Scale(-1, 1); canvas.RotateDegrees(90); break;
+                case SKEncodedOrigin.RightTop: canvas.Translate(dst.Width, 0); canvas.RotateDegrees(90); break;
+                case SKEncodedOrigin.RightBottom: canvas.Translate(dst.Width, dst.Height); canvas.Scale(1, -1); canvas.RotateDegrees(90); break;
+                case SKEncodedOrigin.LeftBottom: canvas.Translate(0, dst.Height); canvas.RotateDegrees(270); break;
+            }
+            using var image = SKImage.FromBitmap(src);
+            canvas.DrawImage(image, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest));
+            return dst;
         }
 
         public string? GetPath(string? name)

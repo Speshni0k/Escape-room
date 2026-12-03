@@ -14,6 +14,38 @@
 
 @if (TempData["Saved"] is string saved) { <div class="alert alert-success">@saved</div> }
 
+@if (ViewData["Banned"] is List<BannedUser> { Count: > 0 } banned)
+{
+    <h2 class="h5">Banned players</h2>
+    <table class="table table-sm align-middle mb-4">
+        <thead><tr><th>Nickname</th><th>Email</th><th>Quests</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var b in banned)
+        {
+            <tr>
+                <td>@b.Name</td>
+                <td class="text-secondary">@b.Email</td>
+                <td>@b.Quests</td>
+                <td class="text-end">
+                    <div class="d-flex gap-2 justify-content-end align-items-center">
+                        <form asp-action="Unban" method="post">
+                            <input type="hidden" name="userId" value="@b.UserId" />
+                            <button class="btn btn-sm btn-outline-secondary">Unban</button>
+                        </form>
+                        <form asp-action="DeleteAccount" method="post" class="d-flex gap-2 align-items-center">
+                            <input type="hidden" name="userId" value="@b.UserId" />
+                            <label class="small"><input type="checkbox" name="confirm" value="true" required /> delete account and quests</label>
+                            <button class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <h2 class="h5">Quests</h2>
+}
+
 @if (Model.Count == 0)
 {
     <p class="text-secondary">@(all ? "No quests yet." : "No open reports.")</p>

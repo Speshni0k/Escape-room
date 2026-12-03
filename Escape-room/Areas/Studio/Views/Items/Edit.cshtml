@@ -1,0 +1,27 @@
+@model ItemForm
+@{
+    ViewData["Title"] = "Edit item";
+}
+
+<a asp-controller="Quests" asp-action="Edit" asp-route-id="@Model.QuestId" class="d-inline-block mb-2">&larr; Back to quest</a>
+<h1 class="h3 mb-3">@Model.Name</h1>
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="form-narrow">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3" placeholder="A brass key. Someone scratched the number 7 into its bow."></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Image" class="form-label">Picture</label>
+        @if (Model.CurrentImage != null) { <img src="/images/@Model.CurrentImage" alt="" class="d-block mb-2 rounded thumb-sm" /> }
+        <input asp-for="Image" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+        <span asp-validation-for="Image" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Save item</button>
+</form>

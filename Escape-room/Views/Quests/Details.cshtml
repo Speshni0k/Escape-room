@@ -18,7 +18,13 @@ else if (!q.IsPublished) { <div class="alert alert-warning">Draft: only you can 
         <h1 class="h2 brand-serif">@q.Title</h1>
         <p class="text-secondary">by <a asp-controller="Profile" asp-action="Author" asp-route-name="@Model.Author">@Model.Author</a></p>
         @if (!string.IsNullOrWhiteSpace(q.Description)) { <p class="story">@q.Description</p> }
-        <p class="text-secondary">@Model.Rooms rooms · @q.TimeLimitMinutes minutes · each hint adds @(q.HintPenaltySeconds / 60.0) min</p>
+        <p class="text-secondary">
+            @Model.Rooms rooms · @q.TimeLimitMinutes minutes · each hint adds @(q.HintPenaltySeconds / 60.0) min
+            @if (Model.Rating is double rating)
+            {
+                <text> · </text><span class="rating">&#9733; @rating.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</span> <text>(@Model.RatingCount @(Model.RatingCount == 1 ? "rating" : "ratings"))</text>
+            }
+        </p>
 
         <div class="d-flex gap-2 flex-wrap">
             <form asp-action="Start" asp-route-id="@q.Id" method="post">

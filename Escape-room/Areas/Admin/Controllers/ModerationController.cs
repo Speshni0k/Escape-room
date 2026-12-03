@@ -16,6 +16,8 @@ namespace Escape_room.Areas.Admin.Controllers
     [Authorize(Roles = Roles.Admin)]
     public class ModerationController(ApplicationDbContext db, QuestRemover remover, UserManager<IdentityUser> users) : Controller
     {
+        private const string BanReason = "Author banned.";
+
         public async Task<IActionResult> Index(bool all = false)
         {
             var query = db.Quests.AsNoTracking();
@@ -31,7 +33,45 @@ namespace Escape_room.Areas.Admin.Controllers
                     db.Reports.Where(r => r.QuestId == q.Id).OrderByDescending(r => r.CreatedAt).Take(5).Select(r => r.Reason).ToList()))
                 .ToListAsync();
             ViewData["All"] = all;
+
+            var bannedAfter = DateTimeOffset.UtcNow.AddYears(50);
+            ViewData["Banned"] = await db.Users.AsNoTracking()
+                .Where(u => u.LockoutEnd != null && u.LockoutEnd > bannedAfter)
+                .Select(u => new BannedUser(u.Id,
+                    db.Profiles.Where(p => p.UserId == u.Id).Select(p => p.DisplayName).FirstOrDefault() ?? "(no nickname)",
+                    u.Email, db.Quests.Count(q => q.AuthorId == u.Id)))
+                .ToListAsync();
             return View(rows);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Unban(string userId)
+        {
+            var user = await users.FindByIdAsync(userId);
+            if (user == null) return NotFound();
+            await users.SetLockoutEndDateAsync(user, null);
+            await users.ResetAccessFailedCountAsync(user);
+            // Bring back only the quests the ban hid, not ones hidden for their own reasons.
+            await db.Quests.Where(q => q.AuthorId == userId && q.HiddenReason == BanReason)
+                .ExecuteUpdateAsync(s => s.SetProperty(q => q.IsHidden, false).SetProperty(q => q.HiddenReason, (string?)null));
+            return Back("Ban lifted.");
+        }
+
+        // Deletes a banned account with all its quests and their files. Only for banned accounts, so a
+        // misclick can't wipe an active player.
+        [HttpPost]
+        public async Task<IActionResult> DeleteAccount(string userId, bool confirm)
+        {
+            if (!confirm) return Back("Tick the box to confirm deleting the account.");
+            var user = await users.FindByIdAsync(userId);
+            if (user == null) return NotFound();
+            if (user.LockoutEnd == null || user.LockoutEnd < DateTimeOffset.UtcNow.AddYears(50) || await users.IsInRoleAsync(user, Roles.Admin))
+                return Back("Only banned, non-admin accounts can be deleted here.");
+
+            foreach (var questId in await db.Quests.Where(q => q.AuthorId == userId).Select(q => q.Id).ToListAsync())
+                await remover.RemoveAsync(questId);
+            await users.DeleteAsync(user);
+            return Back("Account and all its quests deleted.");
         }
 
         [HttpPost]
@@ -85,7 +125,7 @@ namespace Escape_room.Areas.Admin.Controllers
             await users.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
             await users.UpdateSecurityStampAsync(user);
             await db.Quests.Where(q => q.AuthorId == userId)
-                .ExecuteUpdateAsync(s => s.SetProperty(q => q.IsHidden, true).SetProperty(q => q.HiddenReason, "Author banned."));
+                .ExecuteUpdateAsync(s => s.SetProperty(q => q.IsHidden, true).SetProperty(q => q.HiddenReason, BanReason));
             return Back("Author banned and all their quests hidden.");
         }
 

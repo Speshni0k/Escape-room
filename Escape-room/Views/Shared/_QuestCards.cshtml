@@ -16,6 +16,10 @@
                 <div class="quest-title">@q.Title</div>
                 <div class="small text-secondary">by @q.Author</div>
                 <div class="small text-secondary mt-1">@q.Rooms rooms · @q.TimeLimitMinutes min · @q.Escapes escaped</div>
+                @if (q.Rating is double rating)
+                {
+                    <div class="small mt-1"><span class="rating">&#9733; @rating.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</span> <span class="text-secondary">(@q.RatingCount)</span></div>
+                }
             </div>
         </a>
     }

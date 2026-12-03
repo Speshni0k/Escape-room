@@ -33,6 +33,12 @@
         {
             <div class="play-msg @alertClass mb-2" role="status">@Model.Message</div>
         }
+        @if (Model.CloseUpImage != null)
+        {
+            <figure class="close-up mb-2">
+                <img src="/images/@Model.CloseUpImage" alt="A closer look" />
+            </figure>
+        }
         @if (Model.Puzzle is { } p)
         {
             <form asp-action="Answer" asp-route-runId="@runId" method="post" class="puzzle mb-2">
@@ -73,6 +79,30 @@
     </div>
 
     <aside class="play-side">
+        @if (Model.VisitedRooms.Count > 1)
+        {
+            <section class="side-block">
+                <h2 class="h6">Rooms</h2>
+                <ul class="list-unstyled mb-0 d-grid gap-1">
+                    @foreach (var (order, title) in Model.VisitedRooms)
+                    {
+                        <li>
+                            @if (order == Model.Room.Order)
+                            {
+                                <span class="text-secondary small">&#9656; @title (you are here)</span>
+                            }
+                            else
+                            {
+                                <form asp-action="Go" asp-route-runId="@runId" method="post">
+                                    <input type="hidden" name="order" value="@order" />
+                                    <button type="submit" class="btn btn-link btn-sm p-0">Go to @title</button>
+                                </form>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
         <section class="side-block">
             <h2 class="h6">Inventory</h2>
             @if (Model.Inventory.Count == 0)
@@ -91,6 +121,14 @@
                                     @if (item.Image != null) { <img src="/images/@item.Image" alt="" /> }
                                     <span>@item.Name</span>
                                 </label>
+                                @if (item.Description != null || item.Image != null)
+                                {
+                                    <details class="examine">
+                                        <summary>Examine</summary>
+                                        @if (item.Image != null) { <img src="/images/@item.Image" alt="@item.Name" class="examine-img" /> }
+                                        @if (item.Description != null) { <p class="note small mb-0">@item.Description</p> }
+                                    </details>
+                                }
                             </li>
                         }
                     </ul>

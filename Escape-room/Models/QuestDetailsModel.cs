@@ -9,5 +9,7 @@ namespace Escape_room.Models
         public int? ActiveRunId { get; init; }
         public bool IsAuthor { get; init; }
         public bool AlreadyReported { get; init; }
+        public double? Rating { get; init; }
+        public int RatingCount { get; init; }
     }
 }

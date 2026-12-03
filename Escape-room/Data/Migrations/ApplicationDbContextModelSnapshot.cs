@@ -30,6 +30,10 @@ namespace Escape_room.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
                     b.Property<string>("Image")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -159,6 +163,31 @@ namespace Escape_room.Data.Migrations
                     b.ToTable("Quests");
                 });
 
+            modelBuilder.Entity("Escape_room.Models.QuestRating", b =>
+                {
+                    b.Property<int>("QuestId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Stars")
+                        .HasColumnType("integer");
+
+                    b.HasKey("QuestId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Ratings", t =>
+                        {
+                            t.HasCheckConstraint("CK_Ratings_Stars", "\"Stars\" BETWEEN 1 AND 5");
+                        });
+                });
+
             modelBuilder.Entity("Escape_room.Models.QuestReport", b =>
                 {
                     b.Property<int>("Id")
@@ -265,6 +294,9 @@ namespace Escape_room.Data.Migrations
                     b.Property<int>("HintsUsedInRoom")
                         .HasColumnType("integer");
 
+                    b.Property<int>("MaxRoomOrder")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("MechanismSolved")
                         .HasColumnType("boolean");
 
@@ -343,6 +375,10 @@ namespace Escape_room.Data.Migrations
                     b.Property<string>("Answer")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<string>("CloseUpImage")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<bool>("CompletesRoom")
                         .HasColumnType("boolean");
@@ -676,6 +712,25 @@ namespace Escape_room.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Author");
+                });
+
+            modelBuilder.Entity("Escape_room.Models.QuestRating", b =>
+                {
+                    b.HasOne("Escape_room.Models.Quest", "Quest")
+                        .WithMany()
+                        .HasForeignKey("QuestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Quest");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Escape_room.Models.QuestReport", b =>

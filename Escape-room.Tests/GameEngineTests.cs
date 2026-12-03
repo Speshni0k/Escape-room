@@ -158,6 +158,34 @@ namespace Escape_room.Tests
         }
 
         [Fact]
+        public void PlayerCanGoBackButNotAheadAndSolvedMechanismStaysSolved()
+        {
+            var lever = Z(1, ZoneType.Switch); lever.SwitchTarget = true;
+            var first = NewRoom(lever);
+            first.MechanismGivesItemId = 9;
+            var exit = Z(2, ZoneType.Exit);
+            var second = new Room { Id = 2, Order = 2, Title = "Hold", Image = "y", Zones = [exit] };
+            var third = new Room { Id = 3, Order = 3, Title = "Deck", Image = "z" };
+            var run = NewRun();
+            run.MaxRoomOrder = 1;
+
+            GameEngine.Click(run, first, lever);
+            Assert.True(run.MechanismSolved);
+            Assert.False(GameEngine.GoBack(run, second)); // not reached yet
+
+            GameEngine.AdvanceRoom(run, [first, second, third], DateTime.UtcNow);
+            Assert.Equal(2, run.CurrentRoomOrder);
+            Assert.False(run.MechanismSolved);
+
+            Assert.True(GameEngine.GoBack(run, first));
+            Assert.Equal(1, run.CurrentRoomOrder);
+            Assert.True(run.MechanismSolved);     // still solved, no second reward
+            Assert.Equal(2, run.MaxRoomOrder);
+            Assert.True(GameEngine.GoBack(run, second));
+            Assert.False(GameEngine.GoBack(run, third));
+        }
+
+        [Fact]
         public void RunExpiresAfterTimeLimit()
         {
             var quest = new Quest { AuthorId = "a", Title = "q", TimeLimitMinutes = 10 };

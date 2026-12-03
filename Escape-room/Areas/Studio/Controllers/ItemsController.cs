@@ -17,9 +17,9 @@ namespace Escape_room.Areas.Studio.Controllers
         public async Task<IActionResult> Create(int questId, ItemForm form)
         {
             if (!await MyQuests.AnyAsync(q => q.Id == questId)) return NotFound();
-            if (!ModelState.IsValid) return BackWithError(questId, "Item name is required (up to 100 characters).");
+            if (!ModelState.IsValid) return BackWithError(questId, "Item name is required (up to 100 characters), description up to 1000.");
 
-            var item = new Item { QuestId = questId, Name = form.Name.Trim() };
+            var item = new Item { QuestId = questId, Name = form.Name.Trim(), Description = Clean(form.Description) };
             if (form.Image != null)
             {
                 var (name, error) = await images.SaveAsync(form.Image);
@@ -30,6 +30,38 @@ namespace Escape_room.Areas.Studio.Controllers
             Db.Items.Add(item);
             await Db.SaveChangesAsync();
             return RedirectToAction("Edit", "Quests", new { id = questId });
+        }
+
+        public async Task<IActionResult> Edit(int id)
+        {
+            var item = await MyItems.FirstOrDefaultAsync(i => i.Id == id);
+            if (item == null) return NotFound();
+            return View(new ItemForm { Id = item.Id, QuestId = item.QuestId, Name = item.Name, Description = item.Description, CurrentImage = item.Image });
+        }
+
+        [HttpPost]
+        [EnableRateLimiting(RateLimits.Uploads)]
+        [RequestSizeLimit(UploadLimit), RequestFormLimits(MultipartBodyLengthLimit = UploadLimit)]
+        public async Task<IActionResult> Edit(int id, ItemForm form)
+        {
+            var item = await MyItems.FirstOrDefaultAsync(i => i.Id == id);
+            if (item == null) return NotFound();
+            form.Id = id;
+            form.QuestId = item.QuestId;
+            form.CurrentImage = item.Image;
+            if (!ModelState.IsValid) return View(form);
+
+            if (form.Image != null)
+            {
+                var (name, error) = await images.SaveAsync(form.Image);
+                if (error != null) { ModelState.AddModelError(nameof(form.Image), error); return View(form); }
+                images.Delete(item.Image);
+                item.Image = name;
+            }
+            item.Name = form.Name.Trim();
+            item.Description = Clean(form.Description);
+            await Db.SaveChangesAsync();
+            return RedirectToAction("Edit", "Quests", new { id = item.QuestId });
         }
 
         [HttpPost]
@@ -73,6 +105,8 @@ namespace Escape_room.Areas.Studio.Controllers
             await Db.SaveChangesAsync();
             return RedirectToAction("Edit", "Quests", new { id = recipe.QuestId });
         }
+
+        private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
         private RedirectToActionResult BackWithError(int questId, string error)
         {

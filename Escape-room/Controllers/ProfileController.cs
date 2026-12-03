@@ -60,10 +60,29 @@ namespace Escape_room.Controllers
                 .Where(q => q.AuthorId == profile.UserId && q.IsPublished && !q.IsHidden)
                 .OrderByDescending(q => q.CreatedAt)
                 .Select(q => new QuestCard(q.Id, q.Title, q.CoverImage, profile.DisplayName, q.Rooms.Count, q.TimeLimitMinutes,
-                    db.Runs.Count(r => r.QuestId == q.Id && r.Status == RunStatus.Won)))
+                    db.Runs.Count(r => r.QuestId == q.Id && r.Status == RunStatus.Won),
+                    db.Ratings.Where(r => r.QuestId == q.Id).Average(r => (double?)r.Stars),
+                    db.Ratings.Count(r => r.QuestId == q.Id)))
                 .ToListAsync();
-            ViewData["Author"] = profile.DisplayName;
-            return View(quests);
+
+            // Only escapes from quests everyone can see, so drafts and hidden quests don't leak through profiles.
+            var wins = await db.Runs.AsNoTracking()
+                .Where(r => r.UserId == profile.UserId && r.Status == RunStatus.Won && r.Quest.IsPublished && !r.Quest.IsHidden)
+                .Select(r => new { r.QuestId, r.Quest.Title, r.StartedAt, r.FinishedAt, r.HintsUsed, r.Quest.HintPenaltySeconds })
+                .ToListAsync();
+            var recent = wins.OrderByDescending(w => w.FinishedAt).Take(10)
+                .Select(w => new EscapeRow(w.QuestId, w.Title,
+                    w.FinishedAt!.Value - w.StartedAt + TimeSpan.FromSeconds(w.HintsUsed * w.HintPenaltySeconds), w.FinishedAt.Value))
+                .ToList();
+
+            return View(new ProfilePageModel
+            {
+                Name = profile.DisplayName,
+                Quests = quests,
+                Escapes = wins.Count,
+                QuestsEscaped = wins.Select(w => w.QuestId).Distinct().Count(),
+                RecentEscapes = recent,
+            });
         }
     }
 }

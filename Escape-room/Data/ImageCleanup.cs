@@ -14,6 +14,7 @@ namespace Escape_room.Data
 
             var names = await db.Quests.Where(q => q.CoverImage != null).Select(q => q.CoverImage!)
                 .Concat(db.Rooms.Select(r => r.Image))
+                .Concat(db.Zones.Where(z => z.CloseUpImage != null).Select(z => z.CloseUpImage!))
                 .Concat(db.Items.Where(i => i.Image != null).Select(i => i.Image!))
                 .ToListAsync();
 

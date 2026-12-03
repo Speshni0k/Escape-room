@@ -51,6 +51,32 @@ namespace Escape_room.Tests
             Assert.Equal("webp", ImageStorage.DetectExtension(saved));
         }
 
+        // 3x2 picture with a red pixel in the top-left corner; everything else blue.
+        private static SKBitmap Marked()
+        {
+            var b = new SKBitmap(3, 2);
+            b.Erase(SKColors.Blue);
+            b.SetPixel(0, 0, SKColors.Red);
+            return b;
+        }
+
+        [Theory]
+        [InlineData(SKEncodedOrigin.TopRight, 3, 2, 2, 0)]     // mirrored: red goes top-right
+        [InlineData(SKEncodedOrigin.BottomRight, 3, 2, 2, 1)]  // upside down: bottom-right
+        [InlineData(SKEncodedOrigin.BottomLeft, 3, 2, 0, 1)]   // flipped: bottom-left
+        [InlineData(SKEncodedOrigin.LeftTop, 2, 3, 0, 0)]      // transposed: stays top-left
+        [InlineData(SKEncodedOrigin.RightTop, 2, 3, 1, 0)]     // turned clockwise: top-right
+        [InlineData(SKEncodedOrigin.RightBottom, 2, 3, 1, 2)]  // transverse: bottom-right
+        [InlineData(SKEncodedOrigin.LeftBottom, 2, 3, 0, 2)]   // turned counter-clockwise: bottom-left
+        public void OrientMovesPixelsLikeTheCameraMeant(SKEncodedOrigin origin, int w, int h, int redX, int redY)
+        {
+            using var src = Marked();
+            using var dst = ImageStorage.Orient(src, origin);
+            Assert.Equal((w, h), (dst.Width, dst.Height));
+            Assert.Equal(SKColors.Red, dst.GetPixel(redX, redY));
+            Assert.Equal(1, Enumerable.Range(0, w * h).Count(i => dst.GetPixel(i % w, i / w) == SKColors.Red));
+        }
+
         [Fact]
         public void ShrinksHugeImages()
         {

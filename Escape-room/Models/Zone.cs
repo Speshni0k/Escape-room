@@ -18,6 +18,7 @@ namespace Escape_room.Models
         public string? Text { get; set; }          // shown on click
         public string? SuccessText { get; set; }   // shown when a puzzle is solved
         public string? LockedText { get; set; }    // shown when the required item is missing
+        [MaxLength(100)] public string? CloseUpImage { get; set; } // picture shown on click: a note, a map, an engraving
 
         [MaxLength(200)] public string? Answer { get; set; } // never sent to the browser
         public string? Options { get; set; }       // Choice: one option per line

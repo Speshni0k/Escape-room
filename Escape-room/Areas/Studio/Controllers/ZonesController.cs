@@ -1,16 +1,53 @@
 using Escape_room.Areas.Studio.Models;
 using Escape_room.Data;
 using Escape_room.Models;
+using Escape_room.Security;
 using Escape_room.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace Escape_room.Areas.Studio.Controllers
 {
     // Zone editor without JavaScript: the scene is an <input type="image">, the first click
     // remembers a corner, the second click creates the rectangle.
-    public class ZonesController(ApplicationDbContext db) : StudioController(db)
+    public class ZonesController(ApplicationDbContext db, ImageStorage images) : StudioController(db)
     {
+        [HttpPost]
+        [EnableRateLimiting(RateLimits.Uploads)]
+        [RequestSizeLimit(UploadLimit), RequestFormLimits(MultipartBodyLengthLimit = UploadLimit)]
+        public async Task<IActionResult> CloseUp(int id, IFormFile? file)
+        {
+            var zone = await MyZones.FirstOrDefaultAsync(z => z.Id == id);
+            if (zone == null) return NotFound();
+            if (file == null)
+            {
+                TempData["Error"] = "Choose a picture to upload.";
+                return RedirectToAction(nameof(Edit), new { id });
+            }
+            var (name, error) = await images.SaveAsync(file);
+            if (error != null)
+            {
+                TempData["Error"] = error;
+                return RedirectToAction(nameof(Edit), new { id });
+            }
+            images.Delete(zone.CloseUpImage);
+            zone.CloseUpImage = name;
+            await Db.SaveChangesAsync();
+            return RedirectToAction(nameof(Edit), new { id });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RemoveCloseUp(int id)
+        {
+            var zone = await MyZones.FirstOrDefaultAsync(z => z.Id == id);
+            if (zone == null) return NotFound();
+            images.Delete(zone.CloseUpImage);
+            zone.CloseUpImage = null;
+            await Db.SaveChangesAsync();
+            return RedirectToAction(nameof(Edit), new { id });
+        }
+
         private static string CornerKey(int roomId) => $"Corner{roomId}";
 
         public async Task<IActionResult> Index(int roomId)
@@ -35,6 +72,8 @@ namespace Escape_room.Areas.Studio.Controllers
                 return RedirectToAction(nameof(Index), new { roomId });
             }
 
+            // Remove explicitly: the redirect below would otherwise Keep() the value and the corner would stick forever.
+            TempData.Remove(CornerKey(roomId));
             var parts = corner.Split(',');
             var (zx, zy, zw, zh) = SceneGeometry.RectFromCorners(int.Parse(parts[0]), int.Parse(parts[1]), x, y);
             if (zw < 0.5 || zh < 0.5)
@@ -61,7 +100,7 @@ namespace Escape_room.Areas.Studio.Controllers
         {
             var zone = await MyZones.Include(z => z.Room).FirstOrDefaultAsync(z => z.Id == id);
             if (zone == null) return NotFound();
-            await SetViewDataAsync(zone.Room);
+            await SetViewDataAsync(zone.Room, zone.Id);
             return View(new ZoneForm
             {
                 Id = zone.Id,
@@ -123,7 +162,7 @@ namespace Escape_room.Areas.Studio.Controllers
 
             if (!ModelState.IsValid)
             {
-                await SetViewDataAsync(zone.Room);
+                await SetViewDataAsync(zone.Room, zone.Id);
                 return View(form);
             }
 
@@ -155,14 +194,16 @@ namespace Escape_room.Areas.Studio.Controllers
             if (zone == null) return NotFound();
             Db.Zones.Remove(zone);
             await Db.SaveChangesAsync();
+            images.Delete(zone.CloseUpImage);
             return RedirectToAction(nameof(Index), new { roomId = zone.RoomId });
         }
 
         private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
-        private async Task SetViewDataAsync(Room room)
+        private async Task SetViewDataAsync(Room room, int id)
         {
             ViewData["Room"] = room;
+            ViewData["CloseUp"] = await Db.Zones.Where(z => z.Id == id).Select(z => z.CloseUpImage).FirstOrDefaultAsync();
             ViewData["Items"] = await Db.Items.AsNoTracking().Where(i => i.QuestId == room.QuestId).OrderBy(i => i.Name).ToListAsync();
         }
     }

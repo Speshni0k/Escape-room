@@ -101,13 +101,39 @@ namespace Escape_room.Areas.Studio.Controllers
         [HttpPost]
         public async Task<IActionResult> Delete(int id, bool confirm)
         {
-            var room = await MyRooms.FirstOrDefaultAsync(r => r.Id == id);
+            var room = await MyRooms.Include(r => r.Zones).FirstOrDefaultAsync(r => r.Id == id);
             if (room == null) return NotFound();
             if (!confirm) return RedirectToAction(nameof(Edit), new { id });
 
+            var files = room.Zones.Select(z => z.CloseUpImage).Append(room.Image).ToList();
             Db.Rooms.Remove(room);
             await Db.SaveChangesAsync();
-            images.Delete(room.Image);
+            files.ForEach(images.Delete);
+            return RedirectToAction("Edit", "Quests", new { id = room.QuestId });
+        }
+
+        // Swaps the room with its neighbour. Players already inside the quest keep their room number,
+        // so a run in progress may jump; acceptable for an editor action.
+        [HttpPost]
+        public async Task<IActionResult> Move(int id, bool up)
+        {
+            var room = await MyRooms.FirstOrDefaultAsync(r => r.Id == id);
+            if (room == null) return NotFound();
+            var neighbour = up
+                ? await Db.Rooms.Where(r => r.QuestId == room.QuestId && r.Order < room.Order).OrderByDescending(r => r.Order).FirstOrDefaultAsync()
+                : await Db.Rooms.Where(r => r.QuestId == room.QuestId && r.Order > room.Order).OrderBy(r => r.Order).FirstOrDefaultAsync();
+            if (neighbour == null) return RedirectToAction("Edit", "Quests", new { id = room.QuestId });
+
+            // (QuestId, Order) is unique, so park one room on a free number first.
+            await using var tx = await Db.Database.BeginTransactionAsync();
+            var (a, b) = (room.Order, neighbour.Order);
+            room.Order = -1;
+            await Db.SaveChangesAsync();
+            neighbour.Order = a;
+            await Db.SaveChangesAsync();
+            room.Order = b;
+            await Db.SaveChangesAsync();
+            await tx.CommitAsync();
             return RedirectToAction("Edit", "Quests", new { id = room.QuestId });
         }
 

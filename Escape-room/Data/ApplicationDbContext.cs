@@ -16,6 +16,7 @@ namespace Escape_room.Data
         public DbSet<RunZoneState> RunZoneStates => Set<RunZoneState>();
         public DbSet<PlayerProfile> Profiles => Set<PlayerProfile>();
         public DbSet<QuestReport> Reports => Set<QuestReport>();
+        public DbSet<QuestRating> Ratings => Set<QuestRating>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -49,6 +50,8 @@ namespace Escape_room.Data
             builder.Entity<PlayerProfile>().HasOne(p => p.User).WithOne()
                 .HasForeignKey<PlayerProfile>(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
             builder.Entity<QuestReport>().HasIndex(r => new { r.QuestId, r.ReporterId }).IsUnique();
+            builder.Entity<QuestRating>().HasKey(r => new { r.QuestId, r.UserId });
+            builder.Entity<QuestRating>().ToTable(t => t.HasCheckConstraint("CK_Ratings_Stars", "\"Stars\" BETWEEN 1 AND 5"));
         }
     }
 }

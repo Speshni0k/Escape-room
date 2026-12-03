@@ -16,5 +16,7 @@ namespace Escape_room.Models
         public string? Message { get; init; }
         public OutcomeKind MessageKind { get; init; }
         public PuzzleView? Puzzle { get; init; }
+        public string? CloseUpImage { get; init; }
+        public List<(int Order, string Title)> VisitedRooms { get; init; } = [];
     }
 }

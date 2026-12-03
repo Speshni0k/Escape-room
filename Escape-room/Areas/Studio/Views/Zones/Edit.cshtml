@@ -134,5 +134,22 @@
                 <div class="zone-box zone-selected" style="left:@P(Model.X)%;top:@P(Model.Y)%;width:@P(Model.Width)%;height:@P(Model.Height)%">@Model.Name</div>
             </div>
         </div>
+
+        <section class="side-block mt-3">
+            <h2 class="h6">Close-up picture</h2>
+            <p class="form-text mt-0">Shown when a player clicks this zone: a letter, a map, numbers carved into wood. Great for hiding codes in plain sight.</p>
+            @if (TempData["Error"] is string error) { <div class="text-danger small mb-2">@error</div> }
+            @if (ViewData["CloseUp"] is string closeUp)
+            {
+                <img src="/images/@closeUp" alt="Current close-up" class="thumb d-block mb-2 rounded" />
+                <form asp-action="RemoveCloseUp" asp-route-id="@Model.Id" method="post" class="mb-2">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove picture</button>
+                </form>
+            }
+            <form asp-action="CloseUp" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="d-flex gap-2">
+                <input type="file" name="file" accept="image/jpeg,image/png,image/webp" class="form-control" required aria-label="Close-up picture" />
+                <button type="submit" class="btn btn-outline-primary">Upload</button>
+            </form>
+        </section>
     </div>
 </div>

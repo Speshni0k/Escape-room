@@ -1,15 +1,45 @@
-@model List<QuestCard>
+@model ProfilePageModel
 @{
-    var author = (string)ViewData["Author"]!;
-    ViewData["Title"] = author;
+    ViewData["Title"] = Model.Name;
+    string Fmt(TimeSpan t) => $"{(int)t.TotalMinutes}:{t.Seconds:00}";
 }
 
-<h1 class="h3 mb-3">Quests by @author</h1>
-@if (Model.Count == 0)
+<h1 class="h3 mb-3 brand-serif">@Model.Name</h1>
+
+<div class="stat-row mb-4">
+    <div class="stat"><div class="stat-value">@Model.Quests.Count</div><div class="stat-label">quests built</div></div>
+    <div class="stat"><div class="stat-value">@Model.QuestsEscaped</div><div class="stat-label">quests escaped</div></div>
+    <div class="stat"><div class="stat-value">@Model.Escapes</div><div class="stat-label">escapes in total</div></div>
+</div>
+
+<h2 class="h5">Quests by @Model.Name</h2>
+@if (Model.Quests.Count == 0)
 {
-    <p class="text-secondary">@author hasn't published any quests yet.</p>
+    <p class="text-secondary">@Model.Name hasn't published any quests yet.</p>
 }
 else
 {
-    <partial name="_QuestCards" model="Model" />
+    <partial name="_QuestCards" model="Model.Quests" />
+}
+
+<h2 class="h5 mt-4">Recent escapes</h2>
+@if (Model.RecentEscapes.Count == 0)
+{
+    <p class="text-secondary">No escapes yet.</p>
+}
+else
+{
+    <table class="table table-sm form-narrow">
+        <thead><tr><th>Quest</th><th>Time</th><th>When</th></tr></thead>
+        <tbody>
+        @foreach (var e in Model.RecentEscapes)
+        {
+            <tr>
+                <td><a asp-controller="Quests" asp-action="Details" asp-route-id="@e.QuestId">@e.Title</a></td>
+                <td>@Fmt(e.Time)</td>
+                <td>@e.When.ToString("yyyy-MM-dd")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
 }

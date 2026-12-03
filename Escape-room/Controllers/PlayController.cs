@@ -23,7 +23,10 @@ namespace Escape_room.Controllers
             var (run, room, result) = await LoadAsync(runId);
             if (result != null) return result;
 
-            var rooms = await db.Rooms.Where(r => r.QuestId == run!.QuestId).OrderBy(r => r.Order).Select(r => r.Order).ToListAsync();
+            var allRooms = await db.Rooms.Where(r => r.QuestId == run!.QuestId).OrderBy(r => r.Order)
+                .Select(r => new { r.Order, r.Title }).ToListAsync();
+            var rooms = allRooms.Select(r => r.Order).ToList();
+            var reached = Math.Max(run!.MaxRoomOrder, run.CurrentRoomOrder);
             var hints = GameEngine.Hints(room!);
             PuzzleView? puzzle = null;
             if (TempData["Puzzle"] is int puzzleId && room!.Zones.FirstOrDefault(z => z.Id == puzzleId) is { } pz && GameEngine.IsPuzzle(pz.Type))
@@ -44,7 +47,22 @@ namespace Escape_room.Controllers
                 Message = TempData["Message"] as string,
                 MessageKind = Enum.TryParse<OutcomeKind>(TempData["Kind"] as string, out var kind) ? kind : OutcomeKind.Info,
                 Puzzle = puzzle,
+                CloseUpImage = TempData["CloseUp"] as string,
+                VisitedRooms = allRooms.Where(r => r.Order <= reached).Select(r => (r.Order, r.Title)).ToList(),
             });
+        }
+
+        [HttpPost("go")]
+        public async Task<IActionResult> Go(int runId, int order)
+        {
+            var (run, _, result) = await LoadAsync(runId);
+            if (result != null) return result;
+
+            var target = await db.Rooms.Include(r => r.Zones).FirstOrDefaultAsync(r => r.QuestId == run!.QuestId && r.Order == order);
+            var outcome = target != null && GameEngine.GoBack(run!, target)
+                ? new GameOutcome($"You go to {target.Title}.", OutcomeKind.Info)
+                : new GameOutcome("You can't go there yet.", OutcomeKind.Fail);
+            return await FinishAsync(run!, outcome);
         }
 
         [HttpPost("click")]
@@ -57,6 +75,9 @@ namespace Escape_room.Controllers
             var outcome = zone == null
                 ? new GameOutcome("Nothing interesting there.", OutcomeKind.Info)
                 : GameEngine.Click(run!, room, zone);
+            // A close-up is only shown once the zone is reachable (not while it is locked behind an item).
+            if (zone?.CloseUpImage != null && outcome.Kind != OutcomeKind.Locked && !outcome.RoomCompleted)
+                TempData["CloseUp"] = zone.CloseUpImage;
             return await FinishAsync(run!, outcome);
         }
 
@@ -126,6 +147,8 @@ namespace Escape_room.Controllers
                 Time = GameEngine.Score(run, run.Quest),
                 Rank = board.FirstOrDefault(r => r.UserId == UserId)?.Rank,
                 Leaderboard = board.Take(10).ToList(),
+                CanRate = run.Status == RunStatus.Won && run.Quest.AuthorId != UserId,
+                MyStars = await db.Ratings.Where(r => r.QuestId == run.QuestId && r.UserId == UserId).Select(r => (int?)r.Stars).FirstOrDefaultAsync(),
             });
         }
 
@@ -152,7 +175,7 @@ namespace Escape_room.Controllers
             if (room == null)
             {
                 // The author deleted the room the player was in: move on to the next one.
-                var rooms = await db.Rooms.Where(r => r.QuestId == run.QuestId).ToListAsync();
+                var rooms = await db.Rooms.Include(r => r.Zones).Where(r => r.QuestId == run.QuestId).ToListAsync();
                 GameEngine.AdvanceRoom(run, rooms, DateTime.UtcNow);
                 await db.SaveChangesAsync();
                 return (null, null, RedirectToAction(run.Status == RunStatus.InProgress ? nameof(Index) : nameof(Result), new { runId }));
@@ -163,7 +186,7 @@ namespace Escape_room.Controllers
         private async Task<IActionResult> FinishAsync(Run run, GameOutcome outcome)
         {
             if (outcome.RoomCompleted)
-                GameEngine.AdvanceRoom(run, await db.Rooms.Where(r => r.QuestId == run.QuestId).ToListAsync(), DateTime.UtcNow);
+                GameEngine.AdvanceRoom(run, await db.Rooms.Include(r => r.Zones).Where(r => r.QuestId == run.QuestId).ToListAsync(), DateTime.UtcNow);
             await db.SaveChangesAsync();
 
             if (run.Status != RunStatus.InProgress) return RedirectToAction(nameof(Result), new { runId = run.Id });

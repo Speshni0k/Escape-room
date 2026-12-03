@@ -13,7 +13,7 @@ namespace Escape_room.Controllers
     {
         private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-        public async Task<IActionResult> Index(string? q)
+        public async Task<IActionResult> Index(string? q, string? sort)
         {
             var query = db.Quests.AsNoTracking().Where(x => x.IsPublished && !x.IsHidden);
             var term = q?.Trim();
@@ -24,14 +24,50 @@ namespace Escape_room.Controllers
                 query = query.Where(x => x.Title.ToLower().Contains(lower));
             }
 
-            var cards = await query.OrderByDescending(x => x.CreatedAt).Take(60)
-                .Select(x => new QuestCard(x.Id, x.Title, x.CoverImage,
-                    db.Profiles.Where(p => p.UserId == x.AuthorId).Select(p => p.DisplayName).FirstOrDefault() ?? "player",
-                    x.Rooms.Count, x.TimeLimitMinutes,
-                    db.Runs.Count(r => r.QuestId == x.Id && r.Status == RunStatus.Won)))
+            var rows = query.Select(x => new
+            {
+                x.Id, x.Title, x.CoverImage, x.TimeLimitMinutes, x.CreatedAt,
+                Author = db.Profiles.Where(p => p.UserId == x.AuthorId).Select(p => p.DisplayName).FirstOrDefault() ?? "player",
+                Rooms = x.Rooms.Count,
+                Escapes = db.Runs.Count(r => r.QuestId == x.Id && r.Status == RunStatus.Won),
+                Rating = db.Ratings.Where(r => r.QuestId == x.Id).Average(r => (double?)r.Stars),
+                RatingCount = db.Ratings.Count(r => r.QuestId == x.Id),
+            });
+            rows = sort switch
+            {
+                "top" => rows.OrderByDescending(r => r.Rating ?? 0).ThenByDescending(r => r.RatingCount),
+                "popular" => rows.OrderByDescending(r => r.Escapes).ThenByDescending(r => r.CreatedAt),
+                _ => rows.OrderByDescending(r => r.CreatedAt),
+            };
+
+            var cards = await rows.Take(60)
+                .Select(r => new QuestCard(r.Id, r.Title, r.CoverImage, r.Author, r.Rooms, r.TimeLimitMinutes, r.Escapes, r.Rating, r.RatingCount))
                 .ToListAsync();
             ViewData["Search"] = term;
+            ViewData["Sort"] = sort is "top" or "popular" ? sort : "new";
             return View(cards);
+        }
+
+        // Only players who escaped (not the author) can rate; rating again replaces the old one.
+        [HttpPost]
+        [RequireProfile]
+        public async Task<IActionResult> Rate(int id, int stars, int? runId)
+        {
+            var quest = await db.Quests.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+            if (quest == null || !QuestAccess.CanSee(quest, UserId, User.IsInRole(Roles.Admin))) return NotFound();
+
+            var escaped = await db.Runs.AnyAsync(r => r.QuestId == id && r.UserId == UserId && r.Status == RunStatus.Won);
+            if (stars is < 1 or > 5 || !escaped || quest.AuthorId == UserId)
+                TempData["Error"] = "Only players who escaped can rate this quest.";
+            else
+            {
+                var rating = await db.Ratings.FirstOrDefaultAsync(r => r.QuestId == id && r.UserId == UserId);
+                if (rating == null) db.Ratings.Add(new QuestRating { QuestId = id, UserId = UserId, Stars = stars, CreatedAt = DateTime.UtcNow });
+                else rating.Stars = stars;
+                await db.SaveChangesAsync();
+                TempData["Saved"] = "Thanks for rating!";
+            }
+            return runId is int r1 ? RedirectToAction("Result", "Play", new { runId = r1 }) : RedirectToAction(nameof(Details), new { id });
         }
 
         public async Task<IActionResult> Details(int id)
@@ -52,6 +88,8 @@ namespace Escape_room.Controllers
                 ActiveRunId = active,
                 IsAuthor = quest.AuthorId == UserId,
                 AlreadyReported = await db.Reports.AnyAsync(r => r.QuestId == id && r.ReporterId == UserId),
+                Rating = await db.Ratings.Where(r => r.QuestId == id).AverageAsync(r => (double?)r.Stars),
+                RatingCount = await db.Ratings.CountAsync(r => r.QuestId == id),
             });
         }
 
@@ -78,7 +116,7 @@ namespace Escape_room.Controllers
                 await db.SaveChangesAsync();
             }
 
-            var run = new Run { UserId = UserId, QuestId = id, StartedAt = DateTime.UtcNow, Status = RunStatus.InProgress, CurrentRoomOrder = firstRoom.Value };
+            var run = new Run { UserId = UserId, QuestId = id, StartedAt = DateTime.UtcNow, Status = RunStatus.InProgress, CurrentRoomOrder = firstRoom.Value, MaxRoomOrder = firstRoom.Value };
             db.Runs.Add(run);
             await db.SaveChangesAsync();
             return RedirectToAction("Index", "Play", new { runId = run.Id });
