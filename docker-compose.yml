@@ -1,0 +1,23 @@
+# Runs the site on this computer in Docker: docker compose up -d --build
+# Then open https://localhost:8443 (uses the trusted ASP.NET development certificate from certs/).
+# Settings and passwords come from .env (git-ignored); see README.
+name: escape-room
+
+services:
+  web:
+    build: .
+    container_name: escape-room-web
+    ports:
+      - "8443:8443"
+    env_file: .env
+    environment:
+      # HTTPS only: the site's cookies and forms require it.
+      ASPNETCORE_HTTP_PORTS: ""
+      ASPNETCORE_HTTPS_PORTS: "8443"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/escape-room.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: ${CERT_PASSWORD}
+      # No hosting proxy in front of it here, so don't trust X-Forwarded headers.
+      Proxy__Trusted: "false"
+    volumes:
+      - ./certs:/https:ro
+    restart: unless-stopped

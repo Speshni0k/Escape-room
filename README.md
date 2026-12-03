@@ -29,6 +29,41 @@ ASP.NET Core MVC (.NET 10), PostgreSQL (Supabase), no JavaScript.
 
 Tests: `dotnet test`
 
+## Run in Docker on your computer
+
+The site only works over HTTPS (its cookies require it), so the container uses the same trusted development certificate as Visual Studio.
+
+1. Export the certificate once: `dotnet dev-certs https -ep certs/escape-room.pfx -p <any-password>`
+2. Create `.env` next to this README (git-ignored):
+
+   ```
+   ConnectionStrings__DefaultConnection=Host=...;Password=...;SSL Mode=Require
+   Admin__Email=you@example.com
+   CERT_PASSWORD=<the password from step 1>
+   ```
+
+3. `docker compose up -d --build` and open https://localhost:8443. In Docker Desktop it shows up as **escape-room** with the container **escape-room-web**.
+4. After changing code, run `docker compose up -d --build` again. Stop it with `docker compose down`.
+
+## Email (optional)
+
+Without email the site works fully, except that nobody can reset a forgotten password. To turn email on, take SMTP details from any mail service, for example:
+
+- **Brevo** (free, 300 emails a day): Settings → SMTP & API gives the host `smtp-relay.brevo.com`, port 587, a login and an SMTP key. Add your sender address under Senders.
+- **Gmail**: host `smtp.gmail.com`, port 587, your address as the user and an [app password](https://myaccount.google.com/apppasswords) (needs 2-step verification).
+
+Put them into `secrets.json` (or `.env` / hosting variables with `__`):
+
+```json
+"Smtp:Host": "smtp-relay.brevo.com",
+"Smtp:Port": 587,
+"Smtp:User": "your-login",
+"Smtp:Password": "your-smtp-key",
+"Smtp:From": "no-reply@your-domain"
+```
+
+Once set, new players get an email with a link they must click before they can log in, and "Forgot your password?" sends a reset link.
+
 ## Settings
 
 | Setting | Required | What it does |
