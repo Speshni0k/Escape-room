@@ -23,6 +23,7 @@
             <div class="mb-3">
                 <label asp-for="Type" class="form-label"></label>
                 <select asp-for="Type" asp-items="Html.GetEnumSelectList<ZoneType>()" class="form-select"></select>
+                <span asp-validation-for="Type" class="text-danger"></span>
                 <div class="form-text">Clue shows text. Item puts a thing in the inventory. Lock asks for a code and opens the next room. Exit opens the next room on click.</div>
             </div>
             <div class="mb-3">
