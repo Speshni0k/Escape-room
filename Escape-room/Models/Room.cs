@@ -14,6 +14,12 @@ namespace Escape_room.Models
         public string? Hint1 { get; set; }
         public string? Hint2 { get; set; }
 
+        // Mechanism = all Step zones clicked in order and all Switch zones in their target position.
+        public string? MechanismText { get; set; }
+        public int? MechanismGivesItemId { get; set; }
+        public Item? MechanismGivesItem { get; set; }
+        public bool MechanismCompletesRoom { get; set; }
+
         public List<Zone> Zones { get; set; } = [];
     }
 }

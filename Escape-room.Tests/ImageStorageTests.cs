@@ -1,6 +1,7 @@
 using System.Text;
 using Escape_room.Services;
 using Microsoft.AspNetCore.Http;
+using SkiaSharp;
 
 namespace Escape_room.Tests
 {
@@ -32,13 +33,56 @@ namespace Escape_room.Tests
             Assert.Null(ImageStorage.DetectExtension([]));
         }
 
-        [Fact]
-        public async Task SavesUnderRandomNameIgnoringClientName()
+        private static byte[] RealPng(int width, int height)
         {
-            var (name, error) = await Storage.SaveAsync(File(Png, "../../evil.exe"));
+            using var bitmap = new SKBitmap(width, height);
+            bitmap.Erase(SKColors.SaddleBrown);
+            using var image = SKImage.FromBitmap(bitmap);
+            return image.Encode(SKEncodedImageFormat.Png, 100).ToArray();
+        }
+
+        [Fact]
+        public async Task SavesReEncodedWebpUnderRandomNameIgnoringClientName()
+        {
+            var (name, error) = await Storage.SaveAsync(File(RealPng(64, 36), "../../evil.exe"));
             Assert.Null(error);
-            Assert.Matches("^[0-9a-f]{32}\\.png$", name);
-            Assert.NotNull(Storage.GetPath(name));
+            Assert.Matches("^[0-9a-f]{32}\\.webp$", name);
+            var saved = System.IO.File.ReadAllBytes(Storage.GetPath(name)!);
+            Assert.Equal("webp", ImageStorage.DetectExtension(saved));
+        }
+
+        [Fact]
+        public void ShrinksHugeImages()
+        {
+            var webp = ImageStorage.ReEncode(RealPng(3000, 1000))!;
+            using var bitmap = SKBitmap.Decode(webp);
+            Assert.Equal(1920, bitmap.Width);
+            Assert.Equal(640, bitmap.Height);
+        }
+
+        [Fact]
+        public async Task RejectsBrokenFileWithImageHeader()
+        {
+            var (name, error) = await Storage.SaveAsync(File(Png, "fake.png"));
+            Assert.Null(name);
+            Assert.NotNull(error);
+        }
+
+        [Fact]
+        public void DeletesOnlyOldUnreferencedFiles()
+        {
+            Directory.CreateDirectory(dir);
+            var keep = Path.Combine(dir, "a.webp");
+            var orphan = Path.Combine(dir, "b.webp");
+            var fresh = Path.Combine(dir, "c.webp");
+            foreach (var f in new[] { keep, orphan, fresh }) System.IO.File.WriteAllText(f, "x");
+            System.IO.File.SetLastWriteTimeUtc(keep, DateTime.UtcNow.AddDays(-1));
+            System.IO.File.SetLastWriteTimeUtc(orphan, DateTime.UtcNow.AddDays(-1));
+
+            Assert.Equal(1, Storage.DeleteUnreferenced(new HashSet<string> { "a.webp" }));
+            Assert.True(System.IO.File.Exists(keep));
+            Assert.False(System.IO.File.Exists(orphan));
+            Assert.True(System.IO.File.Exists(fresh));
         }
 
         [Fact]

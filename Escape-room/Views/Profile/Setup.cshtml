@@ -1,0 +1,18 @@
+@model ProfileForm
+@{
+    ViewData["Title"] = "Your nickname";
+}
+
+<div class="form-narrow">
+    <h1 class="h3">Choose your nickname</h1>
+    <p class="text-secondary">Other players see it next to your quests and on leaderboards. Your email stays private.</p>
+    <form asp-action="Setup" method="post">
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div class="mb-3">
+            <label asp-for="DisplayName" class="form-label"></label>
+            <input asp-for="DisplayName" class="form-control" maxlength="24" autocomplete="nickname" />
+            <span asp-validation-for="DisplayName" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Save nickname</button>
+    </form>
+</div>

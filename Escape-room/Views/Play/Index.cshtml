@@ -1,0 +1,127 @@
+@using Escape_room.Services
+@model PlayModel
+@{
+    ViewData["Title"] = Model.Room.Title;
+    var runId = Model.Run.Id;
+    var warnAt = Math.Max(0, Model.SecondsLeft - 60);
+    var alertClass = Model.MessageKind switch
+    {
+        OutcomeKind.Success => "msg-success",
+        OutcomeKind.Fail => "msg-fail",
+        OutcomeKind.Locked => "msg-locked",
+        _ => "msg-info",
+    };
+}
+@section Head {
+    @* Reloads the page the moment time runs out; the server then ends the run. *@
+    <meta http-equiv="refresh" content="@(Model.SecondsLeft + 1); url=/play/@runId/time-up" />
+}
+
+<div class="play-bar" id="play">
+    <span class="brand-serif">@Model.Quest.Title</span>
+    <span class="text-secondary">Room @Model.RoomNumber of @Model.RoomCount</span>
+    <span class="timer ms-auto" style="--left: @Model.SecondsLeft; --warn: @warnAt" role="timer" aria-label="Time left"></span>
+</div>
+
+<div class="play-layout">
+    <div class="play-main">
+        <h1 class="h4 mb-1">@Model.Room.Title</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.Room.Story)) { <p class="story">@Model.Room.Story</p> }
+
+        @* Feedback sits above the scene so it is visible right after the page reloads. *@
+        @if (Model.Message != null)
+        {
+            <div class="play-msg @alertClass mb-2" role="status">@Model.Message</div>
+        }
+        @if (Model.Puzzle is { } p)
+        {
+            <form asp-action="Answer" asp-route-runId="@runId" method="post" class="puzzle mb-2">
+                <input type="hidden" name="zoneId" value="@p.ZoneId" />
+                <div class="fw-semibold mb-1">@p.Name</div>
+                @if (!string.IsNullOrWhiteSpace(p.Text)) { <p class="note">@p.Text</p> }
+                @switch (p.Type)
+                {
+                    case ZoneType.CodeLock:
+                        <input name="answer" class="form-control code-input" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" required aria-label="Code" autofocus />
+                        break;
+                    case ZoneType.TextAnswer:
+                        <input name="answer" class="form-control" maxlength="200" autocomplete="off" required aria-label="Your answer" autofocus />
+                        break;
+                    case ZoneType.Choice:
+                        @foreach (var (option, i) in p.Options.Select((o, i) => (o, i)))
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="answer" id="opt@(i)" value="@option" required />
+                                <label class="form-check-label" for="opt@(i)">@option</label>
+                            </div>
+                        }
+                        break;
+                }
+                <button type="submit" class="btn btn-primary mt-2">@(p.Type == ZoneType.CodeLock ? "Unlock" : "Answer")</button>
+            </form>
+        }
+
+        <div class="scene-wrap">
+            <div class="scene">
+                <form asp-action="Click" asp-route-runId="@runId" method="post">
+                    <input type="image" name="scene" src="/images/@Model.Room.Image" alt="The room. Click anything that looks interesting."
+                           width="@SceneGeometry.Width" height="@SceneGeometry.Height" class="scene-img scene-play" />
+                </form>
+                <div class="timeout-cover" style="--left: @Model.SecondsLeft">Time's up</div>
+            </div>
+        </div>
+    </div>
+
+    <aside class="play-side">
+        <section class="side-block">
+            <h2 class="h6">Inventory</h2>
+            @if (Model.Inventory.Count == 0)
+            {
+                <p class="text-secondary small mb-0">Empty. Look around.</p>
+            }
+            else
+            {
+                <form asp-action="Combine" asp-route-runId="@runId" method="post">
+                    <ul class="inventory">
+                        @foreach (var item in Model.Inventory)
+                        {
+                            <li>
+                                <label>
+                                    <input type="checkbox" name="items" value="@item.Id" class="form-check-input" />
+                                    @if (item.Image != null) { <img src="/images/@item.Image" alt="" /> }
+                                    <span>@item.Name</span>
+                                </label>
+                            </li>
+                        }
+                    </ul>
+                    @if (Model.Inventory.Count >= 2)
+                    {
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Combine ticked items</button>
+                    }
+                </form>
+            }
+        </section>
+
+        <section class="side-block">
+            <h2 class="h6">Hints</h2>
+            @foreach (var h in Model.HintsShown) { <p class="note small">@h</p> }
+            @if (Model.HintsLeft > 0)
+            {
+                <form asp-action="Hint" asp-route-runId="@runId" method="post">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Take a hint (+@(Model.Quest.HintPenaltySeconds / 60.0) min)</button>
+                </form>
+            }
+            else if (Model.HintsShown.Count == 0)
+            {
+                <p class="text-secondary small mb-0">No hints in this room.</p>
+            }
+        </section>
+
+        <details class="mt-3">
+            <summary class="text-secondary small">Give up</summary>
+            <form asp-action="GiveUp" asp-route-runId="@runId" method="post" class="mt-2">
+                <button type="submit" class="btn btn-sm btn-outline-danger">End this attempt</button>
+            </form>
+        </details>
+    </aside>
+</div>

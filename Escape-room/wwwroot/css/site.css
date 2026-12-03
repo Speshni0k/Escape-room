@@ -64,7 +64,8 @@ input.scene-img { cursor: crosshair; }
   position: absolute; pointer-events: none; padding: 2px 6px; font-size: 12px;
   border: 2px dashed var(--er-mystery); background: rgba(79, 163, 160, 0.15); color: var(--er-text); border-radius: 4px;
 }
-.zone-lock { border-color: var(--er-danger); background: rgba(224, 90, 71, 0.15); }
+.zone-codelock, .zone-textanswer, .zone-choice { border-color: var(--er-danger); background: rgba(224, 90, 71, 0.15); }
+.zone-step, .zone-switch { border-color: #B48EE0; background: rgba(180, 142, 224, 0.15); }
 .zone-item { border-color: var(--er-accent); background: rgba(212, 162, 76, 0.15); }
 .zone-exit { border-color: var(--er-success); background: rgba(127, 176, 105, 0.15); }
 .zone-selected { border-style: solid; border-color: var(--er-accent); background: rgba(212, 162, 76, 0.25); }
@@ -72,3 +73,62 @@ input.scene-img { cursor: crosshair; }
   position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; pointer-events: none;
   border: 2px solid var(--er-accent); border-radius: 50%;
 }
+
+/* Shared pieces */
+.brand-serif { font-family: Georgia, "Times New Roman", serif; }
+.story { font-family: Georgia, "Times New Roman", serif; color: var(--er-text); white-space: pre-line; }
+.note { background: var(--er-paper); color: var(--er-ink); border-radius: 6px; padding: 8px 10px; font-family: Georgia, serif; white-space: pre-line; }
+.empty-state { border: 1px dashed var(--er-border); border-radius: 12px; padding: 2rem; text-align: center; }
+.badge-published { background: var(--er-success); color: var(--er-bg); }
+.hero { padding: 3rem 0 1rem; max-width: 720px; }
+
+/* Quest cards */
+.quest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.quest-card { display: block; background: var(--er-surface); border: 1px solid var(--er-border); border-radius: 12px; overflow: hidden; color: var(--er-text); text-decoration: none; }
+.quest-card:hover, .quest-card:focus-visible { border-color: var(--er-accent); color: var(--er-text); }
+.quest-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.quest-cover-empty { background: var(--er-raised); }
+.quest-title { font-family: Georgia, serif; font-size: 1.15rem; color: var(--er-accent); }
+.detail-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; }
+
+/* Game screen */
+.play-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; background: var(--er-surface); border: 1px solid var(--er-border); border-radius: 8px; padding: 10px 14px; margin-bottom: 1rem; }
+.play-layout { display: grid; grid-template-columns: minmax(0, 960px) minmax(260px, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 1300px) { .play-layout { grid-template-columns: minmax(0, 1fr); } }
+.scene-play { cursor: zoom-in; }
+.play-side { display: flex; flex-direction: column; gap: 0.75rem; }
+.side-block { background: var(--er-surface); border: 1px solid var(--er-border); border-radius: 8px; padding: 12px; }
+.play-msg { border-radius: 8px; padding: 10px 12px; border: 1px solid var(--er-border); background: var(--er-raised); white-space: pre-line; }
+.msg-success { border-color: var(--er-success); }
+.msg-fail { border-color: var(--er-danger); }
+.msg-locked { border-color: var(--er-accent); }
+.puzzle { background: var(--er-raised); border: 1px solid var(--er-accent); border-radius: 8px; padding: 12px; }
+.code-input { font-family: ui-monospace, Consolas, monospace; letter-spacing: 0.4em; font-size: 1.3rem; }
+.inventory { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }
+.inventory label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.inventory img { width: 32px; height: 32px; object-fit: cover; border-radius: 4px; }
+
+/* Countdown without JavaScript: the server sets --left (seconds), the browser counts down. */
+@property --t { syntax: "<integer>"; initial-value: 0; inherits: false; }
+.timer {
+  --t: var(--left);
+  font-family: ui-monospace, Consolas, monospace; font-size: 1.2rem; color: var(--er-text);
+  animation: er-tick calc(var(--left) * 1s) linear forwards, er-warn 0s calc(var(--warn) * 1s) forwards;
+  counter-reset: m round(down, calc(var(--t) / 60), 1) s mod(var(--t), 60);
+}
+.timer::after { content: counter(m) ":" counter(s, decimal-leading-zero); }
+@keyframes er-tick { from { --t: var(--left); } to { --t: 0; } }
+@keyframes er-warn { to { color: var(--er-danger); } }
+
+/* Covers the scene the moment time is up, until the page reloads. */
+.timeout-cover {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(18, 16, 14, 0.85); color: var(--er-danger); font-size: 2rem; font-family: Georgia, serif;
+  border-radius: 8px; visibility: hidden; animation: er-lock 0s calc(var(--left) * 1s) forwards;
+}
+@keyframes er-lock { to { visibility: visible; } }
+
+/* Results */
+.result-card { text-align: center; padding: 3rem 1rem; }
+.result-time { font-family: ui-monospace, Consolas, monospace; font-size: 3rem; color: var(--er-accent); margin: 0; }
+.row-me td { color: var(--er-accent); }

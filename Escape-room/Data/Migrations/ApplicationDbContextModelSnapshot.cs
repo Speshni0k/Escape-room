@@ -49,6 +49,63 @@ namespace Escape_room.Data.Migrations
                     b.ToTable("Items");
                 });
 
+            modelBuilder.Entity("Escape_room.Models.ItemRecipe", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ItemAId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ItemBId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("QuestId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ResultItemId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemAId");
+
+                    b.HasIndex("ItemBId");
+
+                    b.HasIndex("QuestId");
+
+                    b.HasIndex("ResultItemId");
+
+                    b.ToTable("Recipes");
+                });
+
+            modelBuilder.Entity("Escape_room.Models.PlayerProfile", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique();
+
+                    b.ToTable("Profiles");
+                });
+
             modelBuilder.Entity("Escape_room.Models.Quest", b =>
                 {
                     b.Property<int>("Id")
@@ -57,15 +114,30 @@ namespace Escape_room.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AuthorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
                     b.Property<string>("CoverImage")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
+                    b.Property<string>("HiddenReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<int>("HintPenaltySeconds")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("IsPublished")
                         .HasColumnType("boolean");
@@ -80,7 +152,45 @@ namespace Escape_room.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("IsPublished", "IsHidden", "CreatedAt");
+
                     b.ToTable("Quests");
+                });
+
+            modelBuilder.Entity("Escape_room.Models.QuestReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("QuestId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ReporterId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReporterId");
+
+                    b.HasIndex("QuestId", "ReporterId")
+                        .IsUnique();
+
+                    b.ToTable("Reports");
                 });
 
             modelBuilder.Entity("Escape_room.Models.Room", b =>
@@ -102,6 +212,15 @@ namespace Escape_room.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<bool>("MechanismCompletesRoom")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("MechanismGivesItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MechanismText")
+                        .HasColumnType("text");
+
                     b.Property<int>("Order")
                         .HasColumnType("integer");
 
@@ -117,6 +236,8 @@ namespace Escape_room.Data.Migrations
                         .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MechanismGivesItemId");
 
                     b.HasIndex("QuestId", "Order")
                         .IsUnique();
@@ -144,7 +265,13 @@ namespace Escape_room.Data.Migrations
                     b.Property<int>("HintsUsedInRoom")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("MechanismSolved")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("QuestId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SequenceProgress")
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("StartedAt")
@@ -184,6 +311,27 @@ namespace Escape_room.Data.Migrations
                     b.ToTable("RunItems");
                 });
 
+            modelBuilder.Entity("Escape_room.Models.RunZoneState", b =>
+                {
+                    b.Property<int>("RunId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ZoneId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsOn")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSolved")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("RunId", "ZoneId");
+
+                    b.HasIndex("ZoneId");
+
+                    b.ToTable("RunZoneStates");
+                });
+
             modelBuilder.Entity("Escape_room.Models.Zone", b =>
                 {
                     b.Property<int>("Id")
@@ -193,8 +341,14 @@ namespace Escape_room.Data.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Answer")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<bool>("CompletesRoom")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("ConsumesItem")
+                        .HasColumnType("boolean");
 
                     b.Property<int?>("GivesItemId")
                         .HasColumnType("integer");
@@ -202,16 +356,31 @@ namespace Escape_room.Data.Migrations
                     b.Property<double>("Height")
                         .HasColumnType("double precision");
 
+                    b.Property<string>("LockedText")
+                        .HasColumnType("text");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Options")
+                        .HasColumnType("text");
 
                     b.Property<int?>("RequiresItemId")
                         .HasColumnType("integer");
 
                     b.Property<int>("RoomId")
                         .HasColumnType("integer");
+
+                    b.Property<int?>("StepOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SuccessText")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("SwitchTarget")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Text")
                         .HasColumnType("text");
@@ -452,13 +621,96 @@ namespace Escape_room.Data.Migrations
                     b.Navigation("Quest");
                 });
 
+            modelBuilder.Entity("Escape_room.Models.ItemRecipe", b =>
+                {
+                    b.HasOne("Escape_room.Models.Item", "ItemA")
+                        .WithMany()
+                        .HasForeignKey("ItemAId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Escape_room.Models.Item", "ItemB")
+                        .WithMany()
+                        .HasForeignKey("ItemBId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Escape_room.Models.Quest", "Quest")
+                        .WithMany("Recipes")
+                        .HasForeignKey("QuestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Escape_room.Models.Item", "ResultItem")
+                        .WithMany()
+                        .HasForeignKey("ResultItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ItemA");
+
+                    b.Navigation("ItemB");
+
+                    b.Navigation("Quest");
+
+                    b.Navigation("ResultItem");
+                });
+
+            modelBuilder.Entity("Escape_room.Models.PlayerProfile", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithOne()
+                        .HasForeignKey("Escape_room.Models.PlayerProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Escape_room.Models.Quest", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
+                });
+
+            modelBuilder.Entity("Escape_room.Models.QuestReport", b =>
+                {
+                    b.HasOne("Escape_room.Models.Quest", "Quest")
+                        .WithMany()
+                        .HasForeignKey("QuestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "Reporter")
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Quest");
+
+                    b.Navigation("Reporter");
+                });
+
             modelBuilder.Entity("Escape_room.Models.Room", b =>
                 {
+                    b.HasOne("Escape_room.Models.Item", "MechanismGivesItem")
+                        .WithMany()
+                        .HasForeignKey("MechanismGivesItemId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Escape_room.Models.Quest", "Quest")
                         .WithMany("Rooms")
                         .HasForeignKey("QuestId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("MechanismGivesItem");
 
                     b.Navigation("Quest");
                 });
@@ -499,6 +751,25 @@ namespace Escape_room.Data.Migrations
                     b.Navigation("Item");
 
                     b.Navigation("Run");
+                });
+
+            modelBuilder.Entity("Escape_room.Models.RunZoneState", b =>
+                {
+                    b.HasOne("Escape_room.Models.Run", "Run")
+                        .WithMany("ZoneStates")
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Escape_room.Models.Zone", "Zone")
+                        .WithMany()
+                        .HasForeignKey("ZoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Run");
+
+                    b.Navigation("Zone");
                 });
 
             modelBuilder.Entity("Escape_room.Models.Zone", b =>
@@ -581,6 +852,8 @@ namespace Escape_room.Data.Migrations
                 {
                     b.Navigation("Items");
 
+                    b.Navigation("Recipes");
+
                     b.Navigation("Rooms");
                 });
 
@@ -592,6 +865,8 @@ namespace Escape_room.Data.Migrations
             modelBuilder.Entity("Escape_room.Models.Run", b =>
                 {
                     b.Navigation("Inventory");
+
+                    b.Navigation("ZoneStates");
                 });
 #pragma warning restore 612, 618
         }

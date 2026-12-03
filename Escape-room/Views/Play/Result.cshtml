@@ -1,0 +1,36 @@
+@model ResultModel
+@{
+    var won = Model.Run.Status == RunStatus.Won;
+    ViewData["Title"] = won ? "You escaped" : "Time's up";
+    string Fmt(TimeSpan t) => $"{(int)t.TotalMinutes}:{t.Seconds:00}";
+}
+
+<div class="result-card">
+    <h1 class="h2 brand-serif">@(won ? "You escaped!" : "You didn't make it out")</h1>
+    <p class="text-secondary">@Model.Quest.Title</p>
+    @if (won)
+    {
+        <p class="result-time">@Fmt(Model.Time)</p>
+        <p class="text-secondary">@Model.Run.HintsUsed hints used@(Model.Rank != null ? $" · your best is #{Model.Rank} on the leaderboard" : "")</p>
+    }
+    <div class="d-flex gap-2 justify-content-center mt-3">
+        <form asp-controller="Quests" asp-action="Start" asp-route-id="@Model.Quest.Id" method="post">
+            <button type="submit" class="btn btn-primary">Play again</button>
+        </form>
+        <a class="btn btn-outline-secondary" asp-controller="Quests" asp-action="Index">More quests</a>
+    </div>
+</div>
+
+@if (Model.Leaderboard.Count > 0)
+{
+    <h2 class="h5 mt-5">Fastest escapes</h2>
+    <table class="table table-sm form-narrow">
+        <thead><tr><th>#</th><th>Player</th><th>Time</th><th>Hints</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.Leaderboard)
+        {
+            <tr class="@(r.Rank == Model.Rank ? "row-me" : "")"><td>@r.Rank</td><td>@r.Name</td><td>@Fmt(r.Time)</td><td>@r.Hints</td></tr>
+        }
+        </tbody>
+    </table>
+}

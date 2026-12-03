@@ -1,4 +1,5 @@
-﻿using System.Threading.RateLimiting;
+﻿using System.Security.Claims;
+using System.Threading.RateLimiting;
 using Escape_room.Data;
 using Escape_room.Security;
 using Escape_room.Services;
@@ -66,8 +67,14 @@ builder.Services.AddRateLimiter(o =>
             : RateLimitPartition.GetFixedWindowLimiter(
                 ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) }));
+
+    // Extra limit per account for uploads and creating content, so one user cannot flood the storage.
+    o.AddPolicy(RateLimits.Uploads, ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(10) }));
 });
 
+builder.Services.AddScoped<QuestRemover>();
 builder.Services.AddSingleton(new ImageStorage(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads")));
 
 var app = builder.Build();
@@ -119,5 +126,6 @@ app.MapRazorPages()
    .WithStaticAssets();
 
 await IdentitySeeder.SeedAsync(app.Services, app.Configuration);
+await ImageCleanup.RunAsync(app.Services);
 
 app.Run();

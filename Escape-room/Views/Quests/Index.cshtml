@@ -1,0 +1,34 @@
+@model List<QuestCard>
+@{
+    ViewData["Title"] = "Quests";
+    var search = ViewData["Search"] as string;
+}
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+    <h1 class="h3 mb-0">Escape rooms</h1>
+    <form method="get" asp-action="Index" class="d-flex gap-2 ms-auto" role="search">
+        <input type="search" name="q" value="@search" class="form-control" placeholder="Search by title" maxlength="100" aria-label="Search quests" />
+        <button type="submit" class="btn btn-outline-secondary">Search</button>
+    </form>
+    <a class="btn btn-primary" asp-area="Studio" asp-controller="Quests" asp-action="Create">Create your own</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state">
+        @if (search != null)
+        {
+            <p class="text-secondary">No quests match "@search".</p>
+        }
+        else
+        {
+            <h2 class="h5">No quests yet</h2>
+            <p class="text-secondary">Be the first to build an escape room for others to solve.</p>
+            <a class="btn btn-primary" asp-area="Studio" asp-controller="Quests" asp-action="Create">Create quest</a>
+        }
+    </div>
+}
+else
+{
+    <partial name="_QuestCards" model="Model" />
+}

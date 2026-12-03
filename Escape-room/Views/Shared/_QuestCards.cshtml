@@ -1,0 +1,22 @@
+@model List<QuestCard>
+
+<div class="quest-grid">
+    @foreach (var q in Model)
+    {
+        <a class="quest-card" asp-controller="Quests" asp-action="Details" asp-route-id="@q.Id">
+            @if (q.CoverImage != null)
+            {
+                <img src="/images/@q.CoverImage" alt="" class="quest-cover" />
+            }
+            else
+            {
+                <div class="quest-cover quest-cover-empty" aria-hidden="true"></div>
+            }
+            <div class="p-3">
+                <div class="quest-title">@q.Title</div>
+                <div class="small text-secondary">by @q.Author</div>
+                <div class="small text-secondary mt-1">@q.Rooms rooms · @q.TimeLimitMinutes min · @q.Escapes escaped</div>
+            </div>
+        </a>
+    }
+</div>

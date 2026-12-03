@@ -1,8 +1,35 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Build and solve escape rooms";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <h1 class="display-5 brand-serif">Find the way out.</h1>
+    <p class="lead text-secondary">Escape rooms made by players. Search every corner, crack locks, solve riddles, pull the right levers and beat the clock. Then build a room of your own and watch others try.</p>
+    <div class="d-flex gap-2 flex-wrap">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a class="btn btn-primary btn-lg" asp-controller="Quests" asp-action="Index">Play a quest</a>
+            <a class="btn btn-outline-secondary btn-lg" asp-area="Studio" asp-controller="Quests" asp-action="Create">Build your own</a>
+        }
+        else
+        {
+            <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Create account</a>
+            <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+        }
+    </div>
+</section>
+
+<section class="row g-4 mt-4">
+    <div class="col-md-4">
+        <h2 class="h5">Search the room</h2>
+        <p class="text-secondary">Click anything that looks odd. Notes, drawers, clocks and loose bricks can all hide something.</p>
+    </div>
+    <div class="col-md-4">
+        <h2 class="h5">Crack the puzzles</h2>
+        <p class="text-secondary">Code locks, riddles, multiple choice, sequences, levers and items you combine in your inventory.</p>
+    </div>
+    <div class="col-md-4">
+        <h2 class="h5">Make your own</h2>
+        <p class="text-secondary">Upload a picture, mark the objects and decide what each one does. Publish it and climb the leaderboards.</p>
+    </div>
+</section>

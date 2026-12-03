@@ -14,10 +14,13 @@ namespace Escape_room.Models
         public DateTime StartedAt { get; set; }
         public DateTime? FinishedAt { get; set; }
         public RunStatus Status { get; set; }
-        public int CurrentRoomOrder { get; set; } = 1;
+        public int CurrentRoomOrder { get; set; }
         public int HintsUsed { get; set; }
         public int HintsUsedInRoom { get; set; }
+        public int SequenceProgress { get; set; }   // Step zones clicked correctly in the current room
+        public bool MechanismSolved { get; set; }   // current room's mechanism already rewarded
 
         public List<RunItem> Inventory { get; set; } = [];
+        public List<RunZoneState> ZoneStates { get; set; } = [];
     }
 }

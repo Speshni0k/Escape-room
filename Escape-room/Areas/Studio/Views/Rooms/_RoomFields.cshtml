@@ -1,0 +1,56 @@
+@model RoomForm
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Story" class="form-label"></label>
+    <textarea asp-for="Story" class="form-control" rows="4" placeholder="The door slams shut behind you..."></textarea>
+    <span asp-validation-for="Story" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Hint1" class="form-label"></label>
+    <input asp-for="Hint1" class="form-control" />
+    <span asp-validation-for="Hint1" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Hint2" class="form-label"></label>
+    <input asp-for="Hint2" class="form-control" />
+    <span asp-validation-for="Hint2" class="text-danger"></span>
+</div>
+<fieldset class="border rounded p-3 mb-3">
+    <legend class="h6 float-none w-auto px-2 mb-0">Mechanism</legend>
+    <p class="form-text mt-0">Works when the room has Step zones (click them in order) and/or Switch zones (set each lever right). When all are done:</p>
+    <div class="mb-3">
+        <label asp-for="MechanismText" class="form-label"></label>
+        <textarea asp-for="MechanismText" class="form-control" rows="2" placeholder="A hidden panel slides open."></textarea>
+        <span asp-validation-for="MechanismText" class="text-danger"></span>
+    </div>
+    <div class="row align-items-end">
+        <div class="col-sm-6 mb-2">
+            <label asp-for="MechanismGivesItemId" class="form-label"></label>
+            <select asp-for="MechanismGivesItemId" class="form-select">
+                <option value="">None</option>
+                @foreach (var i in (List<Item>)ViewData["Items"]!) { <option value="@i.Id">@i.Name</option> }
+            </select>
+            <span asp-validation-for="MechanismGivesItemId" class="text-danger"></span>
+        </div>
+        <div class="col-sm-6 mb-2 form-check ps-5">
+            <input asp-for="MechanismCompletesRoom" class="form-check-input" />
+            <label asp-for="MechanismCompletesRoom" class="form-check-label"></label>
+        </div>
+    </div>
+</fieldset>
+<div class="mb-3">
+    <label asp-for="Image" class="form-label"></label>
+    @if (Model.CurrentImage != null)
+    {
+        <img src="/images/@Model.CurrentImage" alt="Current scene" class="d-block mb-2 rounded thumb" />
+    }
+    <input asp-for="Image" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+    <div class="form-text">JPEG, PNG or WebP up to 5 MB. Shown at 960×540, so 16:9 images fit best.</div>
+    <span asp-validation-for="Image" class="text-danger"></span>
+</div>

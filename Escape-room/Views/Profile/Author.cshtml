@@ -1,0 +1,15 @@
+@model List<QuestCard>
+@{
+    var author = (string)ViewData["Author"]!;
+    ViewData["Title"] = author;
+}
+
+<h1 class="h3 mb-3">Quests by @author</h1>
+@if (Model.Count == 0)
+{
+    <p class="text-secondary">@author hasn't published any quests yet.</p>
+}
+else
+{
+    <partial name="_QuestCards" model="Model" />
+}

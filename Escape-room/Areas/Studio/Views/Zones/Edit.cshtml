@@ -1,0 +1,138 @@
+@using Escape_room.Services
+@using System.Globalization
+@model ZoneForm
+@{
+    ViewData["Title"] = "Edit zone";
+    var room = (Room)ViewData["Room"]!;
+    var items = (List<Item>)ViewData["Items"]!;
+    string P(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+    var types = new (ZoneType Type, string Label)[]
+    {
+        (ZoneType.Clue, "Clue: shows a text"),
+        (ZoneType.Item, "Item: gives an item once"),
+        (ZoneType.Exit, "Exit: opens the next room"),
+        (ZoneType.CodeLock, "Code lock: enter digits"),
+        (ZoneType.TextAnswer, "Riddle: type a word or phrase"),
+        (ZoneType.Choice, "Choice: pick the right option"),
+        (ZoneType.Step, "Step: click steps in the right order"),
+        (ZoneType.Switch, "Switch: lever to set on or off"),
+    };
+}
+
+<a asp-action="Index" asp-route-roomId="@Model.RoomId" class="d-inline-block mb-2">&larr; Back to zones</a>
+<h1 class="h3 mb-3">@room.Title: @Model.Name</h1>
+
+<div class="row g-4">
+    <div class="col-xl-6">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Type" class="form-label"></label>
+                    <select asp-for="Type" class="form-select">
+                        @foreach (var t in types) { <option value="@t.Type">@t.Label</option> }
+                    </select>
+                    <span asp-validation-for="Type" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Text" class="form-label"></label>
+                <textarea asp-for="Text" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Text" class="text-danger"></span>
+            </div>
+
+            <fieldset class="border rounded p-3 mb-3">
+                <legend class="h6 float-none w-auto px-2 mb-0">Puzzle <span class="text-secondary small">(code lock, riddle, choice)</span></legend>
+                <div class="mb-3">
+                    <label asp-for="Answer" class="form-label"></label>
+                    <input asp-for="Answer" class="form-control" autocomplete="off" />
+                    <div class="form-text">Players never see it; the server checks it. Riddle answers ignore letter case and extra spaces.</div>
+                    <span asp-validation-for="Answer" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Options" class="form-label"></label>
+                    <textarea asp-for="Options" class="form-control" rows="3" placeholder="Silver key&#10;Iron key&#10;Bone key"></textarea>
+                    <div class="form-text">Only for Choice. The correct answer must match one line.</div>
+                    <span asp-validation-for="Options" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="SuccessText" class="form-label"></label>
+                    <textarea asp-for="SuccessText" class="form-control" rows="2" placeholder="The lock clicks open."></textarea>
+                </div>
+                <div class="form-check">
+                    <input asp-for="CompletesRoom" class="form-check-input" />
+                    <label asp-for="CompletesRoom" class="form-check-label"></label>
+                </div>
+            </fieldset>
+
+            <fieldset class="border rounded p-3 mb-3">
+                <legend class="h6 float-none w-auto px-2 mb-0">Mechanism <span class="text-secondary small">(step, switch)</span></legend>
+                <div class="row align-items-end">
+                    <div class="col-sm-6 mb-2">
+                        <label asp-for="StepOrder" class="form-label"></label>
+                        <input asp-for="StepOrder" class="form-control" min="1" max="20" />
+                        <span asp-validation-for="StepOrder" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6 mb-2 form-check ps-5">
+                        <input asp-for="SwitchTarget" class="form-check-input" />
+                        <label asp-for="SwitchTarget" class="form-check-label"></label>
+                    </div>
+                </div>
+                <div class="form-text">What happens when the mechanism is done is set on the room page.</div>
+            </fieldset>
+
+            <fieldset class="border rounded p-3 mb-3">
+                <legend class="h6 float-none w-auto px-2 mb-0">Items</legend>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label asp-for="GivesItemId" class="form-label"></label>
+                        <select asp-for="GivesItemId" class="form-select">
+                            <option value="">None</option>
+                            @foreach (var i in items) { <option value="@i.Id">@i.Name</option> }
+                        </select>
+                        <div class="form-text">Item zones give it on click, puzzles when solved.</div>
+                        <span asp-validation-for="GivesItemId" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label asp-for="RequiresItemId" class="form-label"></label>
+                        <select asp-for="RequiresItemId" class="form-select">
+                            <option value="">None</option>
+                            @foreach (var i in items) { <option value="@i.Id">@i.Name</option> }
+                        </select>
+                        <span asp-validation-for="RequiresItemId" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="LockedText" class="form-label"></label>
+                    <input asp-for="LockedText" class="form-control" placeholder="The drawer is locked." />
+                </div>
+                <div class="form-check">
+                    <input asp-for="ConsumesItem" class="form-check-input" />
+                    <label asp-for="ConsumesItem" class="form-check-label"></label>
+                </div>
+            </fieldset>
+
+            <div class="row">
+                <div class="col-3 mb-3"><label asp-for="X" class="form-label">X %</label><input asp-for="X" class="form-control" step="0.01" /></div>
+                <div class="col-3 mb-3"><label asp-for="Y" class="form-label">Y %</label><input asp-for="Y" class="form-control" step="0.01" /></div>
+                <div class="col-3 mb-3"><label asp-for="Width" class="form-label">W %</label><input asp-for="Width" class="form-control" step="0.01" /></div>
+                <div class="col-3 mb-3"><label asp-for="Height" class="form-label">H %</label><input asp-for="Height" class="form-control" step="0.01" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save zone</button>
+        </form>
+    </div>
+    <div class="col-xl-6">
+        <div class="scene-wrap">
+            <div class="scene">
+                <img src="/images/@room.Image" alt="Room scene" width="@SceneGeometry.Width" height="@SceneGeometry.Height" class="scene-img" />
+                <div class="zone-box zone-selected" style="left:@P(Model.X)%;top:@P(Model.Y)%;width:@P(Model.Width)%;height:@P(Model.Height)%">@Model.Name</div>
+            </div>
+        </div>
+    </div>
+</div>

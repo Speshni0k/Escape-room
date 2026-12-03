@@ -10,14 +10,24 @@ namespace Escape_room.Data
         public DbSet<Room> Rooms => Set<Room>();
         public DbSet<Zone> Zones => Set<Zone>();
         public DbSet<Item> Items => Set<Item>();
+        public DbSet<ItemRecipe> Recipes => Set<ItemRecipe>();
         public DbSet<Run> Runs => Set<Run>();
         public DbSet<RunItem> RunItems => Set<RunItem>();
+        public DbSet<RunZoneState> RunZoneStates => Set<RunZoneState>();
+        public DbSet<PlayerProfile> Profiles => Set<PlayerProfile>();
+        public DbSet<QuestReport> Reports => Set<QuestReport>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
+            builder.Entity<Quest>().HasIndex(q => new { q.IsPublished, q.IsHidden, q.CreatedAt });
+            builder.Entity<Quest>().HasOne(q => q.Author).WithMany()
+                .HasForeignKey(q => q.AuthorId).OnDelete(DeleteBehavior.Cascade);
+
             builder.Entity<Room>().HasIndex(r => new { r.QuestId, r.Order }).IsUnique();
+            builder.Entity<Room>().HasOne(r => r.MechanismGivesItem).WithMany()
+                .HasForeignKey(r => r.MechanismGivesItemId).OnDelete(DeleteBehavior.SetNull);
 
             builder.Entity<Zone>().Property(z => z.Type).HasConversion<string>().HasMaxLength(20);
             builder.Entity<Zone>().HasOne(z => z.GivesItem).WithMany()
@@ -25,10 +35,20 @@ namespace Escape_room.Data
             builder.Entity<Zone>().HasOne(z => z.RequiresItem).WithMany()
                 .HasForeignKey(z => z.RequiresItemId).OnDelete(DeleteBehavior.SetNull);
 
+            builder.Entity<ItemRecipe>().HasOne(r => r.ItemA).WithMany().HasForeignKey(r => r.ItemAId);
+            builder.Entity<ItemRecipe>().HasOne(r => r.ItemB).WithMany().HasForeignKey(r => r.ItemBId);
+            builder.Entity<ItemRecipe>().HasOne(r => r.ResultItem).WithMany().HasForeignKey(r => r.ResultItemId);
+
             builder.Entity<Run>().Property(r => r.Status).HasConversion<string>().HasMaxLength(20);
             builder.Entity<Run>().HasIndex(r => new { r.QuestId, r.Status });
 
             builder.Entity<RunItem>().HasKey(ri => new { ri.RunId, ri.ItemId });
+            builder.Entity<RunZoneState>().HasKey(s => new { s.RunId, s.ZoneId });
+
+            builder.Entity<PlayerProfile>().HasIndex(p => p.NormalizedName).IsUnique();
+            builder.Entity<PlayerProfile>().HasOne(p => p.User).WithOne()
+                .HasForeignKey<PlayerProfile>(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
+            builder.Entity<QuestReport>().HasIndex(r => new { r.QuestId, r.ReporterId }).IsUnique();
         }
     }
 }

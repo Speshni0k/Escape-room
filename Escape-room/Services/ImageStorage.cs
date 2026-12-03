@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using SkiaSharp;
 
 namespace Escape_room.Services
 {
@@ -7,6 +8,8 @@ namespace Escape_room.Services
     public partial class ImageStorage(string directory)
     {
         public const long MaxBytes = 5 * 1024 * 1024;
+        private const int MaxWidth = 1920;
+        private const long MaxPixels = 40_000_000; // refuses "decompression bombs" before decoding
 
         [GeneratedRegex("^[0-9a-f]{32}\\.(jpg|png|webp)$")]
         private static partial Regex SafeName();
@@ -25,18 +28,50 @@ namespace Escape_room.Services
             if (file.Length == 0) return (null, "The file is empty.");
             if (file.Length > MaxBytes) return (null, "The image must be 5 MB or smaller.");
 
-            await using var input = file.OpenReadStream();
-            var head = new byte[12];
-            var read = await input.ReadAtLeastAsync(head, head.Length, throwOnEndOfStream: false);
-            var ext = DetectExtension(head.AsSpan(0, read));
-            if (ext == null) return (null, "Only JPEG, PNG and WebP images are allowed.");
+            using var buffer = new MemoryStream((int)file.Length);
+            await file.CopyToAsync(buffer);
+            var bytes = buffer.ToArray();
+            if (DetectExtension(bytes) == null) return (null, "Only JPEG, PNG and WebP images are allowed.");
+
+            var webp = ReEncode(bytes);
+            if (webp == null) return (null, "This image could not be read. Try saving it again as PNG or JPEG.");
 
             Directory.CreateDirectory(directory);
-            var name = $"{Guid.NewGuid():N}.{ext}";
-            await using var output = File.Create(Path.Combine(directory, name));
-            await output.WriteAsync(head.AsMemory(0, read));
-            await input.CopyToAsync(output);
+            var name = $"{Guid.NewGuid():N}.webp";
+            await File.WriteAllBytesAsync(Path.Combine(directory, name), webp);
             return (name, null);
+        }
+
+        // Decodes and re-encodes the picture as WebP. This drops EXIF (GPS location, camera data) and anything
+        // hidden in the file, and shrinks very large images.
+        // shortcut: EXIF rotation is not applied, so sideways phone photos stay sideways; fix if players upload photos.
+        public static byte[]? ReEncode(byte[] bytes)
+        {
+            using var data = SKData.CreateCopy(bytes);
+            using var codec = SKCodec.Create(data);
+            if (codec == null) return null;
+            var info = codec.Info;
+            if (info.Width <= 0 || info.Height <= 0 || (long)info.Width * info.Height > MaxPixels) return null;
+
+            using var decoded = SKBitmap.Decode(codec);
+            if (decoded == null) return null;
+
+            var bitmap = decoded;
+            SKBitmap? resized = null;
+            if (decoded.Width > MaxWidth)
+            {
+                var height = (int)Math.Round(decoded.Height * (double)MaxWidth / decoded.Width);
+                resized = decoded.Resize(new SKImageInfo(MaxWidth, height), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+                if (resized == null) return null;
+                bitmap = resized;
+            }
+
+            using (resized)
+            using (var image = SKImage.FromBitmap(bitmap))
+            using (var encoded = image.Encode(SKEncodedImageFormat.Webp, 85))
+            {
+                return encoded?.ToArray();
+            }
         }
 
         public string? GetPath(string? name)
@@ -44,6 +79,22 @@ namespace Escape_room.Services
             if (name == null || !SafeName().IsMatch(name)) return null;
             var path = Path.Combine(directory, name);
             return File.Exists(path) ? path : null;
+        }
+
+        // Removes files no row points to (e.g. after an account and its quests were deleted).
+        // Files younger than an hour are kept so an upload that is still being saved is not lost.
+        public int DeleteUnreferenced(IReadOnlySet<string> referenced)
+        {
+            if (!Directory.Exists(directory)) return 0;
+            var removed = 0;
+            foreach (var path in Directory.EnumerateFiles(directory))
+            {
+                var name = Path.GetFileName(path);
+                if (referenced.Contains(name) || File.GetLastWriteTimeUtc(path) > DateTime.UtcNow.AddHours(-1)) continue;
+                File.Delete(path);
+                removed++;
+            }
+            return removed;
         }
 
         public void Delete(string? name)
