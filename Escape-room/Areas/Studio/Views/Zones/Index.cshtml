@@ -7,7 +7,7 @@
     string P(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
 }
 
-<a asp-controller="Quests" asp-action="Edit" asp-route-id="@Model.QuestId" class="d-inline-block mb-2">&larr; Back to quest</a>
+<a asp-controller="Quests" asp-action="Edit" asp-route-id="@Model.QuestId" class="back-link"><span aria-hidden="true">&larr;</span> Back to quest</a>
 <h1 class="h3 mb-1">@Model.Title: zones</h1>
 <p class="text-secondary">
     @if (corner == null)
@@ -48,22 +48,41 @@
     </form>
 }
 
-<table class="table align-middle">
-    <thead><tr><th>Name</th><th>Type</th><th>Text</th><th></th></tr></thead>
-    <tbody>
+@if (Model.Zones.Count == 0)
+{
+    <p class="text-secondary">No zones yet. Click two corners on the picture to mark the first object.</p>
+}
+<div class="item-grid">
     @foreach (var z in Model.Zones)
     {
-        <tr>
-            <td>@z.Name</td>
-            <td>@z.Type</td>
-            <td class="text-truncate cell-text">@z.Text</td>
-            <td class="text-end text-nowrap">
-                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@z.Id">Edit</a>
-                <form asp-action="Delete" asp-route-id="@z.Id" method="post" class="d-inline">
+        var typeName = z.Type switch
+        {
+            ZoneType.CodeLock => "Code lock",
+            ZoneType.TextAnswer => "Riddle",
+            _ => z.Type.ToString(),
+        };
+        <article class="item-card zone-card zone-card-@z.Type.ToString().ToLowerInvariant()">
+            <div class="item-card-body">
+                <div class="d-flex align-items-start gap-2">
+                    <h3 class="item-card-title">@z.Name</h3>
+                    <span class="type-chip ms-auto">@typeName</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(z.Text)) { <p class="item-card-text">@z.Text</p> }
+                <ul class="my-quest-stats mb-0">
+                    @if (z.Type == ZoneType.Step) { <li>step @z.StepOrder</li> }
+                    @if (z.Type == ZoneType.Switch) { <li>must be @(z.SwitchTarget ? "on" : "off")</li> }
+                    @if (z.CompletesRoom) { <li>opens next room</li> }
+                    @if (z.RequiresItem != null) { <li>needs @z.RequiresItem.Name@(z.ConsumesItem ? " (used up)" : "")</li> }
+                    @if (z.GivesItem != null) { <li>gives @z.GivesItem.Name</li> }
+                    @if (z.CloseUpImage != null) { <li>close-up</li> }
+                </ul>
+            </div>
+            <div class="item-card-actions">
+                <a class="btn btn-sm btn-primary" asp-action="Edit" asp-route-id="@z.Id">Edit</a>
+                <form asp-action="Delete" asp-route-id="@z.Id" method="post">
                     <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                 </form>
-            </td>
-        </tr>
+            </div>
+        </article>
     }
-    </tbody>
-</table>
+</div>

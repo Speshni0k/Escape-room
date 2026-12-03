@@ -49,7 +49,10 @@ namespace Escape_room.Areas.Studio.Controllers
 
         public async Task<IActionResult> Index(int roomId)
         {
-            var room = await MyRooms.AsNoTracking().Include(r => r.Zones.OrderBy(z => z.Id))
+            var room = await MyRooms.AsNoTracking()
+                .Include(r => r.Zones.OrderBy(z => z.Id)).ThenInclude(z => z.GivesItem)
+                .Include(r => r.Zones).ThenInclude(z => z.RequiresItem)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(r => r.Id == roomId);
             if (room == null) return NotFound();
             ViewData["Corner"] = TempData.Peek(CornerKey(roomId)) as string;

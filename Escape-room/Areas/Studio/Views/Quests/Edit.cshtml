@@ -9,7 +9,7 @@
         ? entry.Errors.Select(e => e.ErrorMessage).ToList() : new List<string>();
 }
 
-<a asp-action="Index" class="d-inline-block mb-2">&larr; My quests</a>
+<a asp-action="Index" class="back-link"><span aria-hidden="true">&larr;</span> My quests</a>
 <h1 class="h3 mb-3">@Model.Title</h1>
 
 @if (hidden != null) { <div class="alert alert-danger">A moderator hid this quest: @hidden</div> }
@@ -80,19 +80,26 @@
 
         <h2 class="h5">Items</h2>
         <p class="text-secondary small">Things players pick up, use on zones or combine with each other.</p>
-        <ul class="list-group mb-2">
+        <div class="item-grid mb-3">
             @foreach (var i in items)
             {
-                <li class="list-group-item d-flex align-items-center gap-2">
-                    @if (i.Image != null) { <img src="/images/@i.Image" alt="" class="thumb-xs rounded" /> }
-                    <span class="flex-grow-1">@i.Name @if (i.Description != null) { <span class="text-secondary small d-block text-truncate cell-text">@i.Description</span> }</span>
-                    <a class="btn btn-sm btn-outline-secondary" asp-controller="Items" asp-action="Edit" asp-route-id="@i.Id">Edit</a>
-                    <form asp-controller="Items" asp-action="Delete" asp-route-id="@i.Id" method="post">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                    </form>
-                </li>
+                <article class="item-card">
+                    <div class="item-card-body d-flex gap-2">
+                        <img src="@(i.Image != null ? "/images/" + i.Image : Url.Content("~/img/item-placeholder.svg"))" alt="" class="item-thumb" />
+                        <div class="min-w-0">
+                            <h3 class="item-card-title">@i.Name</h3>
+                            @if (i.Description != null) { <p class="item-card-text mb-0">@i.Description</p> }
+                        </div>
+                    </div>
+                    <div class="item-card-actions">
+                        <a class="btn btn-sm btn-primary" asp-controller="Items" asp-action="Edit" asp-route-id="@i.Id">Edit</a>
+                        <form asp-controller="Items" asp-action="Delete" asp-route-id="@i.Id" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                </article>
             }
-        </ul>
+        </div>
         <form asp-controller="Items" asp-action="Create" asp-route-questId="@Model.Id" method="post" enctype="multipart/form-data" class="mb-4">
             <div class="d-flex gap-2 mb-2">
                 <input name="Name" class="form-control" placeholder="Rusty key" maxlength="100" required aria-label="Item name" />
@@ -109,17 +116,28 @@
 
         <h2 class="h5">Combinations</h2>
         <p class="text-secondary small">Two items combined in the inventory become a new one.</p>
-        <ul class="list-group mb-2">
+        <div class="item-grid mb-3">
             @foreach (var r in recipes)
             {
-                <li class="list-group-item d-flex align-items-center gap-2">
-                    <span class="flex-grow-1">@r.ItemA.Name + @r.ItemB.Name &rarr; @r.ResultItem.Name</span>
-                    <form asp-controller="Items" asp-action="DeleteRecipe" asp-route-id="@r.Id" method="post">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
-                    </form>
-                </li>
+                <article class="item-card">
+                    <div class="item-card-body recipe">
+                        @foreach (var (item, sign) in new[] { (r.ItemA, "+"), (r.ItemB, "→"), (r.ResultItem, "") })
+                        {
+                            <figure class="recipe-part">
+                                <img src="@(item.Image != null ? "/images/" + item.Image : Url.Content("~/img/item-placeholder.svg"))" alt="" class="item-thumb" />
+                                <figcaption>@item.Name</figcaption>
+                            </figure>
+                            @if (sign != "") { <span class="recipe-sign" aria-hidden="true">@sign</span> }
+                        }
+                    </div>
+                    <div class="item-card-actions">
+                        <form asp-controller="Items" asp-action="DeleteRecipe" asp-route-id="@r.Id" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                </article>
             }
-        </ul>
+        </div>
         @if (items.Count >= 3)
         {
             <form asp-controller="Items" asp-action="AddRecipe" asp-route-questId="@Model.Id" method="post" class="d-flex gap-2 align-items-center">

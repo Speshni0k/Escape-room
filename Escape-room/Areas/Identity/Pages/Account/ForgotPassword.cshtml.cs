@@ -1,0 +1,38 @@
+using System.Text;
+using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.WebUtilities;
+
+namespace Escape_room.Areas.Identity.Pages.Account
+{
+    // Replaces Identity's page: the email links straight to our reset page, which only asks for the new password.
+    [AllowAnonymous]
+    public class ForgotPasswordModel(UserManager<IdentityUser> users, IEmailSender email) : PageModel
+    {
+        [BindProperty]
+        public ForgotPasswordInput Input { get; set; } = new();
+
+        public void OnGet() { }
+
+        public async Task<IActionResult> OnPostAsync()
+        {
+            if (!ModelState.IsValid) return Page();
+
+            // Same answer whether the account exists or not, so the form can't be used to find registered emails.
+            var user = await users.FindByEmailAsync(Input.Email);
+            if (user != null && await users.IsEmailConfirmedAsync(user))
+            {
+                var token = await users.GeneratePasswordResetTokenAsync(user);
+                var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+                var link = Url.Page("/Account/ResetPassword", null, new { area = "Identity", userId = user.Id, code }, Request.Scheme)!;
+                await email.SendEmailAsync(Input.Email, "Reset your password",
+                    $"Reset your password by <a href='{HtmlEncoder.Default.Encode(link)}'>clicking here</a>.");
+            }
+            return RedirectToPage("./ForgotPasswordConfirmation");
+        }
+    }
+}

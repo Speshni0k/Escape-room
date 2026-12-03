@@ -19,7 +19,7 @@
     };
 }
 
-<a asp-action="Index" asp-route-roomId="@Model.RoomId" class="d-inline-block mb-2">&larr; Back to zones</a>
+<a asp-action="Index" asp-route-roomId="@Model.RoomId" class="back-link"><span aria-hidden="true">&larr;</span> Back to zones</a>
 <h1 class="h3 mb-3">@room.Title: @Model.Name</h1>
 
 <div class="row g-4">

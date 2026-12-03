@@ -195,3 +195,35 @@ input.scene-img { cursor: crosshair; }
 .my-quest-actions form { display: inline; }
 .moderation-reasons { list-style: none; padding: 0; margin: 0 0 10px; font-size: 0.85rem; }
 .moderation-reasons li { background: var(--er-raised); border-left: 3px solid var(--er-danger); padding: 4px 8px; margin-bottom: 4px; }
+/* "Back to ..." links as small pill buttons */
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 5px 14px 5px 10px;
+  border: 1px solid var(--er-border); border-radius: 999px; background: var(--er-surface);
+  color: var(--er-muted); font-size: 0.85rem; text-decoration: none; transition: color 0.15s, border-color 0.15s;
+}
+.back-link:hover, .back-link:focus-visible { color: var(--er-accent); border-color: var(--er-accent); }
+.back-link span { font-size: 1rem; line-height: 1; }
+/* Small cards: zones, items, combinations, banned players */
+.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.75rem; }
+.item-card { display: flex; flex-direction: column; background: var(--er-surface); border: 1px solid var(--er-border); border-radius: 10px; overflow: hidden; transition: border-color 0.15s; }
+.item-card:hover, .item-card:focus-within { border-color: var(--er-accent); }
+.item-card-body { padding: 12px 14px 8px; flex: 1; }
+.item-card-title { font-size: 1rem; margin: 0 0 4px; color: var(--er-text); }
+.item-card-text { font-size: 0.85rem; color: var(--er-muted); margin: 0 0 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.item-card-actions { display: flex; gap: 8px; align-items: flex-start; padding: 0 14px 12px; }
+.item-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+.min-w-0 { min-width: 0; }
+.type-chip { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: var(--er-raised); color: var(--er-muted); white-space: nowrap; }
+.zone-card { border-left: 4px solid var(--er-mystery); }
+.zone-card-codelock, .zone-card-textanswer, .zone-card-choice { border-left-color: var(--er-danger); }
+.zone-card-item { border-left-color: var(--er-accent); }
+.zone-card-exit { border-left-color: var(--er-success); }
+.zone-card-step, .zone-card-switch { border-left-color: #B48EE0; }
+.recipe { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.recipe-part { margin: 0; text-align: center; flex: 1; min-width: 0; }
+.recipe-part figcaption { font-size: 0.75rem; color: var(--er-muted); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recipe-sign { color: var(--er-accent); font-size: 1.2rem; }
+/* Narrow centered card for password pages */
+.auth-card { max-width: 440px; margin: 2rem auto; padding: 28px; background: var(--er-surface); border: 1px solid var(--er-border); border-radius: 12px; }
+/* Zone labels stay readable on bright pictures */
+.zone-box { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.6); }

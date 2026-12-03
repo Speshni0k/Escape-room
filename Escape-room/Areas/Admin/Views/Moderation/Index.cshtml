@@ -17,32 +17,35 @@
 @if (ViewData["Banned"] is List<BannedUser> { Count: > 0 } banned)
 {
     <h2 class="h5">Banned players</h2>
-    <table class="table table-sm align-middle mb-4">
-        <thead><tr><th>Nickname</th><th>Email</th><th>Quests</th><th></th></tr></thead>
-        <tbody>
+    <div class="item-grid mb-4">
         @foreach (var b in banned)
         {
-            <tr>
-                <td>@b.Name</td>
-                <td class="text-secondary">@b.Email</td>
-                <td>@b.Quests</td>
-                <td class="text-end">
-                    <div class="d-flex gap-2 justify-content-end align-items-center">
-                        <form asp-action="Unban" method="post">
+            <article class="item-card zone-card zone-card-codelock">
+                <div class="item-card-body">
+                    <div class="d-flex align-items-start gap-2">
+                        <h3 class="item-card-title">@b.Name</h3>
+                        <span class="type-chip ms-auto">Banned</span>
+                    </div>
+                    <p class="item-card-text">@b.Email</p>
+                    <ul class="my-quest-stats mb-0"><li>@b.Quests @(b.Quests == 1 ? "quest" : "quests") hidden</li></ul>
+                </div>
+                <div class="item-card-actions flex-wrap">
+                    <form asp-action="Unban" method="post">
+                        <input type="hidden" name="userId" value="@b.UserId" />
+                        <button class="btn btn-sm btn-outline-secondary">Unban</button>
+                    </form>
+                    <details>
+                        <summary class="small text-danger">Delete account</summary>
+                        <form asp-action="DeleteAccount" method="post" class="d-flex gap-2 align-items-center mt-2">
                             <input type="hidden" name="userId" value="@b.UserId" />
-                            <button class="btn btn-sm btn-outline-secondary">Unban</button>
-                        </form>
-                        <form asp-action="DeleteAccount" method="post" class="d-flex gap-2 align-items-center">
-                            <input type="hidden" name="userId" value="@b.UserId" />
-                            <label class="small"><input type="checkbox" name="confirm" value="true" required /> delete account and quests</label>
+                            <label class="small"><input type="checkbox" name="confirm" value="true" required /> with all quests</label>
                             <button class="btn btn-sm btn-danger">Delete</button>
                         </form>
-                    </div>
-                </td>
-            </tr>
+                    </details>
+                </div>
+            </article>
         }
-        </tbody>
-    </table>
+    </div>
     <h2 class="h5">Quests</h2>
 }
 

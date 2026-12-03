@@ -40,6 +40,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
     })
     .AddRoles<IdentityRole>()
+    .AddSignInManager<LockoutSignInManager>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 // Role changes and "log out everywhere" take effect within 5 minutes.

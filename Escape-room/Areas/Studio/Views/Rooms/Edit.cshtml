@@ -3,7 +3,7 @@
     ViewData["Title"] = "Edit room";
 }
 
-<a asp-controller="Quests" asp-action="Edit" asp-route-id="@Model.QuestId" class="d-inline-block mb-2">&larr; Back to quest</a>
+<a asp-controller="Quests" asp-action="Edit" asp-route-id="@Model.QuestId" class="back-link"><span aria-hidden="true">&larr;</span> Back to quest</a>
 <h1 class="h3 mb-3">@Model.Title</h1>
 <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="form-narrow">
     <partial name="_RoomFields" model="Model" />
