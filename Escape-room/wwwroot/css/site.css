@@ -161,3 +161,24 @@ input.scene-img { cursor: crosshair; }
 @media (max-width: 767.98px) { .scene-responsive { --w: 480px; } .scene-w640 { display: none; } .scene-w480 { display: block; } }
 @media (max-width: 575.98px) { .scene-responsive { --w: 336px; } .scene-w480 { display: none; } .scene-w336 { display: block; } }
 @media (max-width: 575.98px) { .play-bar { gap: 0.5rem; font-size: 0.9rem; } }
+/* My quests cards */
+.my-quest { display: flex; flex-direction: column; background: var(--er-surface); border: 1px solid var(--er-border); border-radius: 12px; overflow: hidden; transition: border-color 0.15s, transform 0.15s; }
+.my-quest:hover, .my-quest:focus-within { border-color: var(--er-accent); transform: translateY(-2px); }
+.my-quest-cover { position: relative; display: block; }
+.my-quest-body { display: flex; flex-direction: column; flex: 1; padding: 14px 16px 16px; }
+.my-quest .quest-title { margin: 0 0 6px; font-size: 1.15rem; }
+.my-quest .quest-title a { color: var(--er-accent); text-decoration: none; }
+.my-quest .quest-title a:hover { color: var(--er-accent-hover); }
+.my-quest-stats { list-style: none; padding: 0; margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--er-muted); font-size: 0.85rem; }
+.my-quest-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
+.status-badge { position: absolute; top: 10px; left: 10px; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; backdrop-filter: blur(4px); }
+.status-published { background: rgba(127, 176, 105, 0.9); color: #12100E; }
+.status-draft { background: rgba(168, 154, 134, 0.85); color: #12100E; }
+.status-hidden { background: rgba(224, 90, 71, 0.92); color: #12100E; }
+.my-quest-new { align-items: center; justify-content: center; gap: 8px; min-height: 260px; border-style: dashed; color: var(--er-muted); text-decoration: none; }
+.my-quest-new:hover { color: var(--er-accent); }
+.my-quest-plus { font-size: 2.5rem; line-height: 1; font-family: Georgia, serif; }
+/* Account menu in the site's colors instead of Bootstrap blue */
+.nav-pills { --bs-nav-pills-link-active-bg: var(--er-accent); --bs-nav-pills-link-active-color: var(--er-bg); }
+.nav-pills .nav-link:not(.active) { color: var(--er-text); }
+.nav-pills .nav-link:not(.active):hover { color: var(--er-accent); }

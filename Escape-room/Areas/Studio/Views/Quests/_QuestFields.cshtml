@@ -30,5 +30,8 @@
         <img src="/images/@Model.CurrentCover" alt="Current cover" class="d-block mb-2 rounded thumb" />
     }
     <input asp-for="Cover" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+    <input asp-for="CoverUrl" type="url" class="form-control mt-2" placeholder="https://example.com/cover.jpg" aria-label="Link to a cover picture" />
+    <div class="form-text">…or paste a link to a picture (https://). The site downloads and stores its own copy.</div>
+    <span asp-validation-for="CoverUrl" class="text-danger"></span>
     <span asp-validation-for="Cover" class="text-danger"></span>
 </div>

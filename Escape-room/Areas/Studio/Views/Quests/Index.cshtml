@@ -1,11 +1,12 @@
-@model List<Quest>
+@using System.Globalization
+@model List<MyQuestCard>
 @{
     ViewData["Title"] = "My quests";
 }
 
-<div class="d-flex align-items-center mb-3">
+<div class="d-flex align-items-center mb-4">
     <h1 class="h3 mb-0">My quests</h1>
-    <a class="btn btn-primary ms-auto" asp-action="Create">New quest</a>
+    @if (Model.Count > 0) { <a class="btn btn-primary ms-auto" asp-action="Create">New quest</a> }
 </div>
 
 @if (Model.Count == 0)
@@ -18,26 +19,41 @@
 }
 else
 {
-    <table class="table align-middle">
-        <thead><tr><th>Title</th><th>Rooms</th><th>Time limit</th><th>Status</th><th></th></tr></thead>
-        <tbody>
+    <div class="quest-grid">
         @foreach (var q in Model)
         {
-            <tr>
-                <td>@q.Title</td>
-                <td>@q.Rooms.Count</td>
-                <td>@q.TimeLimitMinutes min</td>
-                <td>
-                    @if (q.IsHidden) { <span class="badge text-bg-danger">Hidden by moderator</span> }
-                    else if (q.IsPublished) { <span class="badge badge-published">Published</span> }
-                    else { <span class="badge text-bg-secondary">Draft</span> }
-                </td>
-                <td class="text-end text-nowrap">
-                    <a class="btn btn-sm btn-outline-secondary" asp-area="" asp-controller="Quests" asp-action="Details" asp-route-id="@q.Id">View</a>
-                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@q.Id">Edit</a>
-                </td>
-            </tr>
+            var (statusClass, statusText) = q.IsHidden ? ("status-hidden", "Hidden by moderator")
+                : q.IsPublished ? ("status-published", "Published")
+                : ("status-draft", "Draft");
+            <article class="my-quest">
+                <a asp-action="Edit" asp-route-id="@q.Id" class="my-quest-cover" tabindex="-1" aria-hidden="true">
+                    <img src="@(q.CoverImage != null ? "/images/" + q.CoverImage : Url.Content("~/img/quest-placeholder.svg"))" alt="" class="quest-cover" />
+                    <span class="status-badge @statusClass">@statusText</span>
+                </a>
+                <div class="my-quest-body">
+                    <h2 class="quest-title"><a asp-action="Edit" asp-route-id="@q.Id">@q.Title</a></h2>
+                    <ul class="my-quest-stats">
+                        <li title="Rooms">@q.Rooms @(q.Rooms == 1 ? "room" : "rooms")</li>
+                        <li title="Time limit">@q.TimeLimitMinutes min</li>
+                        <li title="Players who escaped">@q.Escapes escaped</li>
+                        @if (q.Rating is double rating)
+                        {
+                            <li class="rating" title="@q.RatingCount ratings">&#9733; @rating.ToString("0.0", CultureInfo.InvariantCulture)</li>
+                        }
+                    </ul>
+                    @if (q.IsHidden && q.HiddenReason != null) { <p class="small text-danger mb-2">@q.HiddenReason</p> }
+                    else if (!q.IsPublished && q.Rooms == 0) { <p class="small text-secondary mb-2">Add a room to get started.</p> }
+                    @if (q.Reports > 0) { <p class="small text-warning mb-2">@q.Reports @(q.Reports == 1 ? "report" : "reports") from players</p> }
+                    <div class="my-quest-actions">
+                        <a class="btn btn-sm btn-primary" asp-action="Edit" asp-route-id="@q.Id">Edit</a>
+                        <a class="btn btn-sm btn-outline-secondary" asp-area="" asp-controller="Quests" asp-action="Details" asp-route-id="@q.Id">@(q.IsPublished ? "View" : "Test play")</a>
+                    </div>
+                </div>
+            </article>
         }
-        </tbody>
-    </table>
+        <a class="my-quest my-quest-new" asp-action="Create">
+            <span class="my-quest-plus" aria-hidden="true">+</span>
+            <span>New quest</span>
+        </a>
+    </div>
 }

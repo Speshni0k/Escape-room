@@ -10,7 +10,7 @@ ASP.NET Core MVC (.NET 10), PostgreSQL (Supabase), no JavaScript.
 - **Zone types**: clue, item, exit, code lock, riddle (text answer), multiple choice, steps in the right order, switches. Zones can require an item and use it up.
 - **Game**: clicking the scene, inventory with examine and combine, hints with a time penalty, going back to earlier rooms, countdown, results, leaderboard, 1-5 star ratings.
 - **Moderation** (Admin role): reports, hiding quests, banning and deleting accounts.
-- **Security**: 12+ character passwords, lockout after 5 failed logins, `__Host-` cookies, CSRF checks on every form, rate limits, a strict CSP with no scripts, uploads re-encoded to WebP (strips EXIF and anything hidden), ownership checks on every edit.
+- **Security**: 8+ character passwords, lockout after 5 failed logins, `__Host-` cookies, CSRF checks on every form, rate limits, a strict CSP with no scripts, uploads re-encoded to WebP (strips EXIF and anything hidden), ownership checks on every edit.
 
 ## Run locally
 

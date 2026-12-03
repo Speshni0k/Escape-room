@@ -19,7 +19,7 @@ namespace Escape_room.Security
                 {
                     var request = context.HttpContext.Request;
                     var returnUrl = HttpMethods.IsGet(request.Method) ? request.Path + request.QueryString : "/";
-                    context.Result = new RedirectToActionResult("Setup", "Profile", new { area = "", returnUrl });
+                    context.Result = new RedirectToPageResult("/Account/Manage/Nickname", new { area = "Identity", returnUrl });
                     return;
                 }
             }

@@ -21,6 +21,8 @@
         <label asp-for="Image" class="form-label">Picture</label>
         @if (Model.CurrentImage != null) { <img src="/images/@Model.CurrentImage" alt="" class="d-block mb-2 rounded thumb-sm" /> }
         <input asp-for="Image" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+        <input asp-for="ImageUrl" type="url" class="form-control mt-2" placeholder="…or https://example.com/key.png" aria-label="Link to the item picture" />
+        <span asp-validation-for="ImageUrl" class="text-danger"></span>
         <span asp-validation-for="Image" class="text-danger"></span>
     </div>
     <button type="submit" class="btn btn-primary">Save item</button>

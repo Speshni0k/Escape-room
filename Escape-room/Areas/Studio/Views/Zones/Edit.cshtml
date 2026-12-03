@@ -147,7 +147,8 @@
                 </form>
             }
             <form asp-action="CloseUp" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="d-flex gap-2">
-                <input type="file" name="file" accept="image/jpeg,image/png,image/webp" class="form-control" required aria-label="Close-up picture" />
+                <input type="file" name="file" accept="image/jpeg,image/png,image/webp" class="form-control" aria-label="Close-up picture" />
+                <input type="url" name="url" class="form-control" placeholder="…or https://" maxlength="2000" aria-label="Link to a close-up picture" />
                 <button type="submit" class="btn btn-outline-primary">Upload</button>
             </form>
         </section>

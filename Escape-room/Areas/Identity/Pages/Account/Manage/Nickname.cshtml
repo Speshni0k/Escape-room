@@ -1,0 +1,28 @@
+@page
+@model Escape_room.Areas.Identity.Pages.Account.Manage.NicknameModel
+@{
+    ViewData["Title"] = "Nickname";
+    ViewData["ActivePage"] = "Nickname";
+    Layout = "/Areas/Identity/Pages/Account/Manage/_Layout.cshtml";
+}
+
+<h3>@ViewData["Title"]</h3>
+@if (TempData["StatusMessage"] is string status) { <div class="alert alert-success">@status</div> }
+@if (Model.IsFirstTime)
+{
+    <p class="text-secondary">Choose a nickname before you play or build quests.</p>
+}
+<p class="text-secondary">Other players see it next to your quests and on leaderboards. Your email stays private.</p>
+<div class="row">
+    <div class="col-xl-6">
+        <form method="post">
+            <input asp-for="Input.ReturnUrl" type="hidden" />
+            <div class="form-floating mb-3">
+                <input asp-for="Input.DisplayName" class="form-control" maxlength="24" autocomplete="nickname" placeholder="Nickname" />
+                <label asp-for="Input.DisplayName" class="form-label"></label>
+                <span asp-validation-for="Input.DisplayName" class="text-danger"></span>
+            </div>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">Save</button>
+        </form>
+    </div>
+</div>

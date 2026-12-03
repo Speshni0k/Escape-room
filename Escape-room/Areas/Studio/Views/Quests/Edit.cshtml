@@ -90,6 +90,9 @@
                 <input name="Name" class="form-control" placeholder="Rusty key" maxlength="100" required aria-label="Item name" />
                 <input name="Image" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" aria-label="Item image" />
             </div>
+            <div class="d-flex gap-2 mb-2">
+                <input name="ImageUrl" type="url" class="form-control" placeholder="…or a link to its picture (https://)" maxlength="2000" aria-label="Link to the item picture" />
+            </div>
             <div class="d-flex gap-2">
                 <input name="Description" class="form-control" placeholder="What players see when they examine it (optional)" maxlength="1000" aria-label="Item description" />
                 <button type="submit" class="btn btn-outline-primary">Add</button>

@@ -20,12 +20,9 @@ namespace Escape_room.Areas.Studio.Controllers
             if (!ModelState.IsValid) return BackWithError(questId, "Item name is required (up to 100 characters), description up to 1000.");
 
             var item = new Item { QuestId = questId, Name = form.Name.Trim(), Description = Clean(form.Description) };
-            if (form.Image != null)
-            {
-                var (name, error) = await images.SaveAsync(form.Image);
-                if (error != null) return BackWithError(questId, error);
-                item.Image = name;
-            }
+            var (name, error) = await SaveImageAsync(form.Image, form.ImageUrl);
+            if (error != null) return BackWithError(questId, error);
+            item.Image = name;
 
             Db.Items.Add(item);
             await Db.SaveChangesAsync();
@@ -51,10 +48,10 @@ namespace Escape_room.Areas.Studio.Controllers
             form.CurrentImage = item.Image;
             if (!ModelState.IsValid) return View(form);
 
-            if (form.Image != null)
+            var (name, error) = await SaveImageAsync(form.Image, form.ImageUrl);
+            if (error != null) { ModelState.AddModelError(nameof(form.ImageUrl), error); return View(form); }
+            if (name != null)
             {
-                var (name, error) = await images.SaveAsync(form.Image);
-                if (error != null) { ModelState.AddModelError(nameof(form.Image), error); return View(form); }
                 await images.DeleteAsync(item.Image);
                 item.Image = name;
             }

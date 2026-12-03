@@ -25,14 +25,15 @@ namespace Escape_room.Areas.Studio.Controllers
         {
             if (!await MyQuests.AnyAsync(q => q.Id == questId)) return NotFound();
             form.QuestId = questId;
-            if (form.Image == null) ModelState.AddModelError(nameof(form.Image), "Upload the scene image.");
+            if (form.Image == null && string.IsNullOrWhiteSpace(form.ImageUrl))
+                ModelState.AddModelError(nameof(form.Image), "Upload the scene image or paste a link to it.");
             await ValidateItemAsync(questId, form);
             if (!ModelState.IsValid) { await SetItemsAsync(questId); return View(form); }
 
-            var (name, error) = await images.SaveAsync(form.Image!);
+            var (name, error) = await SaveImageAsync(form.Image, form.ImageUrl);
             if (error != null)
             {
-                ModelState.AddModelError(nameof(form.Image), error);
+                ModelState.AddModelError(nameof(form.ImageUrl), error);
                 await SetItemsAsync(questId);
                 return View(form);
             }
@@ -79,17 +80,17 @@ namespace Escape_room.Areas.Studio.Controllers
             await ValidateItemAsync(room.QuestId, form);
             if (!ModelState.IsValid) { await SetItemsAsync(room.QuestId); return View(form); }
 
-            if (form.Image != null)
+            var (name, error) = await SaveImageAsync(form.Image, form.ImageUrl);
+            if (error != null)
             {
-                var (name, error) = await images.SaveAsync(form.Image);
-                if (error != null)
-                {
-                    ModelState.AddModelError(nameof(form.Image), error);
-                    await SetItemsAsync(room.QuestId);
-                    return View(form);
-                }
+                ModelState.AddModelError(nameof(form.ImageUrl), error);
+                await SetItemsAsync(room.QuestId);
+                return View(form);
+            }
+            if (name != null)
+            {
                 await images.DeleteAsync(room.Image);
-                room.Image = name!;
+                room.Image = name;
             }
 
             room.Title = form.Title.Trim();

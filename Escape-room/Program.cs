@@ -34,7 +34,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     {
         options.SignIn.RequireConfirmedAccount = emailEnabled;
         options.User.RequireUniqueEmail = true;
-        options.Password.RequiredLength = 12;
+        options.Password.RequiredLength = 8;
         options.Lockout.AllowedForNewUsers = true;
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
@@ -87,6 +87,20 @@ builder.Services.AddRateLimiter(o =>
 
 builder.Services.AddScoped<QuestRemover>();
 builder.Services.AddScoped<ImageStorage>();
+builder.Services.AddScoped<RemoteImageFetcher>();
+builder.Services.AddHttpClient(RemoteImageFetcher.ClientName, c =>
+    {
+        c.Timeout = TimeSpan.FromSeconds(10);
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("EscapeRoom-ImageFetcher/1.0");
+    })
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+    {
+        AllowAutoRedirect = true,
+        MaxAutomaticRedirections = 3,
+        UseCookies = false,
+        UseProxy = false,
+        ConnectCallback = RemoteImageFetcher.ConnectToPublicAddressAsync,
+    });
 builder.Services.AddHealthChecks();
 
 // Cookie encryption keys live in the database, so restarts and redeploys don't log players out.

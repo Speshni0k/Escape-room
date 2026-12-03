@@ -51,6 +51,8 @@
         <img src="/images/@Model.CurrentImage" alt="Current scene" class="d-block mb-2 rounded thumb" />
     }
     <input asp-for="Image" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+    <input asp-for="ImageUrl" type="url" class="form-control mt-2" placeholder="https://example.com/room.jpg" aria-label="Link to the scene picture" />
+    <span asp-validation-for="ImageUrl" class="text-danger"></span>
     <div class="form-text">JPEG, PNG or WebP up to 5 MB. Shown at 960×540, so 16:9 images fit best.</div>
     <span asp-validation-for="Image" class="text-danger"></span>
 </div>

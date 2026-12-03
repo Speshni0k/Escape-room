@@ -4,14 +4,7 @@
     @foreach (var q in Model)
     {
         <a class="quest-card" asp-controller="Quests" asp-action="Details" asp-route-id="@q.Id">
-            @if (q.CoverImage != null)
-            {
-                <img src="/images/@q.CoverImage" alt="" class="quest-cover" />
-            }
-            else
-            {
-                <div class="quest-cover quest-cover-empty" aria-hidden="true"></div>
-            }
+            <img src="@(q.CoverImage != null ? "/images/" + q.CoverImage : Url.Content("~/img/quest-placeholder.svg"))" alt="" class="quest-cover" />
             <div class="p-3">
                 <div class="quest-title">@q.Title</div>
                 <div class="small text-secondary">by @q.Author</div>

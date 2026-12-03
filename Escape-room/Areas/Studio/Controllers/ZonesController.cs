@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Escape_room.Areas.Studio.Models;
 using Escape_room.Data;
 using Escape_room.Models;
@@ -16,16 +17,12 @@ namespace Escape_room.Areas.Studio.Controllers
         [HttpPost]
         [EnableRateLimiting(RateLimits.Uploads)]
         [RequestSizeLimit(UploadLimit), RequestFormLimits(MultipartBodyLengthLimit = UploadLimit)]
-        public async Task<IActionResult> CloseUp(int id, IFormFile? file)
+        public async Task<IActionResult> CloseUp(int id, IFormFile? file, [StringLength(RemoteImageFetcher.MaxUrlLength)] string? url)
         {
             var zone = await MyZones.FirstOrDefaultAsync(z => z.Id == id);
             if (zone == null) return NotFound();
-            if (file == null)
-            {
-                TempData["Error"] = "Choose a picture to upload.";
-                return RedirectToAction(nameof(Edit), new { id });
-            }
-            var (name, error) = await images.SaveAsync(file);
+            var (name, error) = ModelState.IsValid ? await SaveImageAsync(file, url) : (null, "The link is too long.");
+            if (name == null && error == null) error = "Choose a picture or paste a link to one.";
             if (error != null)
             {
                 TempData["Error"] = error;

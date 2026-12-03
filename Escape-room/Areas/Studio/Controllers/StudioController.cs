@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Escape_room.Data;
 using Escape_room.Models;
 using Escape_room.Security;
+using Escape_room.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,5 +24,18 @@ namespace Escape_room.Areas.Studio.Controllers
         protected IQueryable<Room> MyRooms => Db.Rooms.Where(r => r.Quest.AuthorId == UserId);
         protected IQueryable<Zone> MyZones => Db.Zones.Where(z => z.Room.Quest.AuthorId == UserId);
         protected IQueryable<Item> MyItems => Db.Items.Where(i => i.Quest.AuthorId == UserId);
+
+        // A picture can come as an uploaded file or as a link; the file wins if both are given.
+        // Returns (null, null) when neither was given, so the old picture stays.
+        protected async Task<(string? Name, string? Error)> SaveImageAsync(IFormFile? file, string? url)
+        {
+            var images = HttpContext.RequestServices.GetRequiredService<ImageStorage>();
+            if (file != null) return await images.SaveAsync(file);
+            if (string.IsNullOrWhiteSpace(url)) return (null, null);
+
+            var fetcher = HttpContext.RequestServices.GetRequiredService<RemoteImageFetcher>();
+            var (bytes, error) = await fetcher.FetchAsync(url, HttpContext.RequestAborted);
+            return bytes == null ? (null, error) : await images.SaveAsync(bytes);
+        }
     }
 }

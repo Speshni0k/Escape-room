@@ -36,7 +36,13 @@ namespace Escape_room.Services
 
             using var buffer = new MemoryStream((int)file.Length);
             await file.CopyToAsync(buffer);
-            var bytes = buffer.ToArray();
+            return Prepare(buffer.ToArray());
+        }
+
+        public static (byte[]? Webp, string? Error) Prepare(byte[] bytes)
+        {
+            if (bytes.Length == 0) return (null, "The file is empty.");
+            if (bytes.Length > MaxBytes) return (null, "The image must be 5 MB or smaller.");
             if (DetectExtension(bytes) == null) return (null, "Only JPEG, PNG and WebP images are allowed.");
 
             var webp = ReEncode(bytes);
@@ -47,12 +53,23 @@ namespace Escape_room.Services
         public async Task<(string? Name, string? Error)> SaveAsync(IFormFile file)
         {
             var (webp, error) = await PrepareAsync(file);
-            if (webp == null) return (null, error);
+            return webp == null ? (null, error) : (await StoreAsync(webp), null);
+        }
+
+        // For pictures downloaded from a link: same checks as an upload.
+        public async Task<(string? Name, string? Error)> SaveAsync(byte[] raw)
+        {
+            var (webp, error) = Prepare(raw);
+            return webp == null ? (null, error) : (await StoreAsync(webp), null);
+        }
+
+        private async Task<string> StoreAsync(byte[] webp)
+        {
 
             var name = $"{Guid.NewGuid():N}.webp";
             db.Images.Add(new StoredImage { Name = name, Data = webp, CreatedAt = DateTime.UtcNow });
             await db.SaveChangesAsync();
-            return (name, null);
+            return name;
         }
 
         public async Task<byte[]?> GetAsync(string? name) =>

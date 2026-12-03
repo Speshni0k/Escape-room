@@ -13,7 +13,14 @@ namespace Escape_room.Areas.Studio.Controllers
     {
         public async Task<IActionResult> Index()
         {
-            var quests = await MyQuests.AsNoTracking().Include(q => q.Rooms).OrderByDescending(q => q.CreatedAt).ToListAsync();
+            var quests = await MyQuests.AsNoTracking().OrderByDescending(q => q.CreatedAt)
+                .Select(q => new MyQuestCard(q.Id, q.Title, q.CoverImage, q.Rooms.Count, q.TimeLimitMinutes,
+                    q.IsPublished, q.IsHidden, q.HiddenReason,
+                    Db.Runs.Count(r => r.QuestId == q.Id && r.Status == RunStatus.Won && r.UserId != q.AuthorId),
+                    Db.Ratings.Where(r => r.QuestId == q.Id).Average(r => (double?)r.Stars),
+                    Db.Ratings.Count(r => r.QuestId == q.Id),
+                    Db.Reports.Count(r => r.QuestId == q.Id)))
+                .ToListAsync();
             return View(quests);
         }
 
@@ -30,12 +37,9 @@ namespace Escape_room.Areas.Studio.Controllers
 
             var quest = new Quest { AuthorId = UserId, Title = form.Title.Trim(), CreatedAt = DateTime.UtcNow };
             Apply(form, quest);
-            if (form.Cover != null)
-            {
-                var (name, error) = await images.SaveAsync(form.Cover);
-                if (error != null) { ModelState.AddModelError(nameof(form.Cover), error); return View(form); }
-                quest.CoverImage = name;
-            }
+            var (cover, coverError) = await SaveImageAsync(form.Cover, form.CoverUrl);
+            if (coverError != null) { ModelState.AddModelError(nameof(form.CoverUrl), coverError); return View(form); }
+            quest.CoverImage = cover;
 
             Db.Quests.Add(quest);
             await Db.SaveChangesAsync();
@@ -75,12 +79,12 @@ namespace Escape_room.Areas.Studio.Controllers
                     ModelState.AddModelError(nameof(form.IsPublished), problem);
             if (!ModelState.IsValid) return View(form);
 
-            if (form.Cover != null)
+            var (cover, coverError) = await SaveImageAsync(form.Cover, form.CoverUrl);
+            if (coverError != null) { ModelState.AddModelError(nameof(form.CoverUrl), coverError); return View(form); }
+            if (cover != null)
             {
-                var (name, error) = await images.SaveAsync(form.Cover);
-                if (error != null) { ModelState.AddModelError(nameof(form.Cover), error); return View(form); }
                 await images.DeleteAsync(quest.CoverImage);
-                quest.CoverImage = name;
+                quest.CoverImage = cover;
             }
 
             quest.Title = form.Title.Trim();

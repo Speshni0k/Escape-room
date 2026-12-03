@@ -1,0 +1,13 @@
+@* Overrides the Identity UI menu to add the Nickname page. Each page sets ViewData["ActivePage"]. *@
+@{
+    var active = ViewData["ActivePage"] as string;
+    string Cls(string page) => string.Equals(active, page, StringComparison.OrdinalIgnoreCase) ? "nav-link active" : "nav-link";
+}
+<ul class="nav nav-pills flex-column">
+    <li class="nav-item"><a class="@Cls("Index")" id="profile" asp-page="./Index">Profile</a></li>
+    <li class="nav-item"><a class="@Cls("Nickname")" id="nickname" asp-page="./Nickname">Nickname</a></li>
+    <li class="nav-item"><a class="@Cls("Email")" id="email" asp-page="./Email">Email</a></li>
+    <li class="nav-item"><a class="@Cls("ChangePassword")" id="change-password" asp-page="./ChangePassword">Password</a></li>
+    <li class="nav-item"><a class="@Cls("TwoFactorAuthentication")" id="two-factor" asp-page="./TwoFactorAuthentication">Two-factor authentication</a></li>
+    <li class="nav-item"><a class="@Cls("PersonalData")" id="personal-data" asp-page="./PersonalData">Personal data</a></li>
+</ul>

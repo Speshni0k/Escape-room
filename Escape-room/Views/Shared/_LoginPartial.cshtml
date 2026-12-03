@@ -1,19 +1,20 @@
+@using System.Security.Claims
 @using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
 @inject SignInManager<IdentityUser> SignInManager
-@inject UserManager<IdentityUser> UserManager
+@inject Escape_room.Data.ApplicationDbContext Db
 
 <ul class="navbar-nav">
 @if (SignInManager.IsSignedIn(User))
 {
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var nickname = await Db.Profiles.Where(p => p.UserId == userId).Select(p => p.DisplayName).FirstOrDefaultAsync();
     <li class="nav-item">
-        <a class="nav-link" asp-area="" asp-controller="Profile" asp-action="Setup">Nickname</a>
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Nickname, email, password and personal data">@(nickname ?? "Account")</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="Email, password and personal data">Account</a>
-    </li>
-    <li class="nav-item">
-        <form  class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button  type="submit" class="nav-link btn btn-link">Logout</button>
+        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+            <button type="submit" class="nav-link btn btn-link">Logout</button>
         </form>
     </li>
 }
