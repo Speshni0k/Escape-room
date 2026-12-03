@@ -19,7 +19,7 @@ services:
       - key: Smtp__Host
         value: smtp-relay.brevo.com
       - key: Smtp__Port
-        value: "587"
+        value: "2525"  # Render's free plan blocks 25, 465 and 587; Brevo also listens on 2525
       - key: Smtp__User
         sync: false
       - key: Smtp__Password

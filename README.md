@@ -49,7 +49,7 @@ The site only works over HTTPS (its cookies require it), so the container uses t
 
 Without email the site works fully, except that nobody can reset a forgotten password. To turn email on, take SMTP details from any mail service, for example:
 
-- **Brevo** (free, 300 emails a day): Settings → SMTP & API gives the host `smtp-relay.brevo.com`, port 587, a login and an SMTP key. Add your sender address under Senders.
+- **Brevo** (free, 300 emails a day): Settings → SMTP & API gives the host `smtp-relay.brevo.com`, port 587 (use 2525 on Render's free plan, which blocks 587), a login and an SMTP key. Add your sender address under Senders.
 - **Gmail**: host `smtp.gmail.com`, port 587, your address as the user and an [app password](https://myaccount.google.com/apppasswords) (needs 2-step verification).
 
 Put them into `secrets.json` (or `.env` / hosting variables with `__`):
