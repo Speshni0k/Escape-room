@@ -75,11 +75,11 @@ Once set, new players get an email with a link they must click before they can l
 
 Locally they go into `secrets.json`. On a host, use environment variables with `__` instead of `:`, for example `ConnectionStrings__DefaultConnection`.
 
-## Deploy (Docker, e.g. Render)
+## Deploy on Render
 
 1. Apply migrations to the database once from your machine: `dotnet ef database update --project Escape-room`
-2. Create a Web Service from this repository; it builds the `Dockerfile` in the root.
-3. Set the environment variables from the table above (`Proxy__Trusted` is already set in the image).
-4. Health check path: `/health`
+2. In Render: **New → Blueprint**, pick this repository. It reads `render.yaml` (Docker, free plan, Frankfurt, health check `/health`).
+3. Render asks for the secret values (connection string, admin email, SMTP login, key and sender). Everything else is already in `render.yaml` and the `Dockerfile`.
+4. Every push to `master` redeploys. The free plan sleeps after 15 minutes without visitors; the first visit after that takes about a minute.
 
 Pictures and login keys are stored in the database, so redeploys don't lose them.

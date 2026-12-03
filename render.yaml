@@ -1,0 +1,28 @@
+# Render blueprint: New > Blueprint > pick this repository.
+# Values marked "sync: false" are secrets: Render asks for them once and keeps them out of this public file.
+services:
+  - type: web
+    name: escape-room
+    runtime: docker
+    plan: free
+    region: frankfurt          # close to the Supabase database (eu-west-1)
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true           # redeploys on every push to master
+    envVars:
+      - key: PORT              # the app listens on 8080 (see Dockerfile)
+        value: "8080"
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Admin__Email
+        sync: false
+      - key: Smtp__Host
+        value: smtp-relay.brevo.com
+      - key: Smtp__Port
+        value: "587"
+      - key: Smtp__User
+        sync: false
+      - key: Smtp__Password
+        sync: false
+      - key: Smtp__From
+        sync: false
