@@ -11,5 +11,7 @@ namespace Escape_room.Models
         public bool AlreadyReported { get; init; }
         public double? Rating { get; init; }
         public int RatingCount { get; init; }
+        public bool HasEscaped { get; init; }
+        public int? MyStars { get; init; }
     }
 }

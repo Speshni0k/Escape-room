@@ -19,7 +19,7 @@
                     <li>@q.Rooms @(q.Rooms == 1 ? "room" : "rooms")</li>
                     <li>@q.TimeLimitMinutes min</li>
                     <li>@q.Escapes escaped</li>
-                    @if (q.RatingCount > 0) { <li>@q.RatingCount @(q.RatingCount == 1 ? "rating" : "ratings")</li> }
+                    <li>@(q.RatingCount > 0 ? $"{q.RatingCount} {(q.RatingCount == 1 ? "rating" : "ratings")}" : "No ratings yet")</li>
                 </ul>
                 <div class="my-quest-actions">
                     <a class="btn btn-sm btn-primary" asp-controller="Quests" asp-action="Details" asp-route-id="@q.Id">Play</a>

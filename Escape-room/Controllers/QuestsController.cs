@@ -90,6 +90,8 @@ namespace Escape_room.Controllers
                 AlreadyReported = await db.Reports.AnyAsync(r => r.QuestId == id && r.ReporterId == UserId),
                 Rating = await db.Ratings.Where(r => r.QuestId == id).AverageAsync(r => (double?)r.Stars),
                 RatingCount = await db.Ratings.CountAsync(r => r.QuestId == id),
+                HasEscaped = await db.Runs.AnyAsync(r => r.QuestId == id && r.UserId == UserId && r.Status == RunStatus.Won),
+                MyStars = await db.Ratings.Where(r => r.QuestId == id && r.UserId == UserId).Select(r => (int?)r.Stars).FirstOrDefaultAsync(),
             });
         }
 

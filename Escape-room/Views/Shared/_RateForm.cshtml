@@ -1,0 +1,15 @@
+@model RateForm
+
+<form asp-controller="Quests" asp-action="Rate" asp-route-id="@Model.QuestId" asp-route-runId="@Model.RunId" method="post" class="mt-3">
+    <fieldset>
+        <legend class="h6">@(Model.MyStars == null ? "How was it?" : "Your rating")</legend>
+        <div class="stars">
+            @for (var s = 5; s >= 1; s--)
+            {
+                <input type="radio" name="stars" id="star@(s)" value="@s" required checked="@(Model.MyStars == s)" />
+                <label for="star@(s)" title="@s stars">&#9733;<span class="visually-hidden">@s stars</span></label>
+            }
+        </div>
+    </fieldset>
+    <button type="submit" class="btn btn-sm btn-outline-primary mt-2">@(Model.MyStars == null ? "Rate" : "Change rating")</button>
+</form>
