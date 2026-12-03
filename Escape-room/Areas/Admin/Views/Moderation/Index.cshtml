@@ -51,41 +51,46 @@
     <p class="text-secondary">@(all ? "No quests yet." : "No open reports.")</p>
 }
 
+<div class="quest-grid">
 @foreach (var q in Model)
 {
-    <div class="side-block mb-3">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-            <a class="quest-title" asp-area="" asp-controller="Quests" asp-action="Details" asp-route-id="@q.QuestId">@q.Title</a>
-            <span class="text-secondary small">by @q.Author · @q.CreatedAt.ToString("yyyy-MM-dd")</span>
-            @if (q.IsHidden) { <span class="badge text-bg-danger">Hidden: @q.HiddenReason</span> }
-            else if (q.IsPublished) { <span class="badge badge-published">Published</span> }
-            else { <span class="badge text-bg-secondary">Draft</span> }
-            @if (q.ReportCount > 0) { <span class="badge text-bg-warning">@q.ReportCount reports</span> }
-        </div>
-
-        @if (q.Reasons.Count > 0)
-        {
-            <ul class="small mt-2 mb-2">@foreach (var r in q.Reasons) { <li>@r</li> }</ul>
-        }
-
-        <div class="d-flex flex-wrap gap-2 mt-2 align-items-start">
-            @if (q.IsHidden)
+    var (statusClass, statusText) = q.IsHidden ? ("status-hidden", "Hidden")
+        : q.IsPublished ? ("status-published", "Published")
+        : ("status-draft", "Draft");
+    <article class="my-quest">
+        <a asp-area="" asp-controller="Quests" asp-action="Details" asp-route-id="@q.QuestId" class="my-quest-cover" tabindex="-1" aria-hidden="true">
+            <img src="@(q.CoverImage != null ? "/images/" + q.CoverImage : Url.Content("~/img/quest-placeholder.svg"))" alt="" class="quest-cover" />
+            <span class="status-badge @statusClass">@statusText</span>
+            @if (q.ReportCount > 0) { <span class="count-badge">@q.ReportCount @(q.ReportCount == 1 ? "report" : "reports")</span> }
+        </a>
+        <div class="my-quest-body">
+            <h2 class="quest-title"><a asp-area="" asp-controller="Quests" asp-action="Details" asp-route-id="@q.QuestId">@q.Title</a></h2>
+            <div class="small text-secondary mb-2">by @q.Author · @q.CreatedAt.ToString("yyyy-MM-dd")</div>
+            @if (q.IsHidden && q.HiddenReason != null) { <p class="small text-danger mb-2">@q.HiddenReason</p> }
+            @if (q.Reasons.Count > 0)
             {
-                <form asp-action="Unhide" asp-route-id="@q.QuestId" method="post"><button class="btn btn-sm btn-outline-secondary">Unhide</button></form>
+                <ul class="moderation-reasons">@foreach (var r in q.Reasons) { <li>@r</li> }</ul>
             }
-            else
+
+            <div class="my-quest-actions flex-wrap">
+                @if (q.IsHidden)
+                {
+                    <form asp-action="Unhide" asp-route-id="@q.QuestId" method="post"><button class="btn btn-sm btn-outline-secondary">Unhide</button></form>
+                }
+                @if (q.ReportCount > 0)
+                {
+                    <form asp-action="DismissReports" asp-route-id="@q.QuestId" method="post"><button class="btn btn-sm btn-outline-secondary">Dismiss reports</button></form>
+                }
+            </div>
+            @if (!q.IsHidden)
             {
-                <form asp-action="Hide" asp-route-id="@q.QuestId" method="post" class="d-flex gap-2">
+                <form asp-action="Hide" asp-route-id="@q.QuestId" method="post" class="d-flex gap-2 mt-2">
                     <input name="reason" class="form-control form-control-sm" maxlength="500" placeholder="Reason shown to the author" aria-label="Reason" />
                     <button class="btn btn-sm btn-outline-warning">Hide</button>
                 </form>
             }
-            @if (q.ReportCount > 0)
-            {
-                <form asp-action="DismissReports" asp-route-id="@q.QuestId" method="post"><button class="btn btn-sm btn-outline-secondary">Dismiss reports</button></form>
-            }
-            <details>
-                <summary class="btn btn-sm btn-outline-danger">Delete or ban</summary>
+            <details class="mt-2">
+                <summary class="small text-danger">Delete or ban</summary>
                 <div class="d-flex flex-column gap-2 mt-2">
                     <form asp-action="Delete" asp-route-id="@q.QuestId" method="post" class="d-flex gap-2 align-items-center">
                         <label class="small"><input type="checkbox" name="confirm" value="true" required /> delete this quest forever</label>
@@ -94,10 +99,11 @@
                     <form asp-action="Ban" method="post" class="d-flex gap-2 align-items-center">
                         <input type="hidden" name="userId" value="@q.AuthorId" />
                         <label class="small"><input type="checkbox" name="confirm" value="true" required /> ban @q.Author and hide all their quests</label>
-                        <button class="btn btn-sm btn-danger">Ban author</button>
+                        <button class="btn btn-sm btn-danger">Ban</button>
                     </form>
                 </div>
             </details>
         </div>
-    </div>
+    </article>
 }
+</div>

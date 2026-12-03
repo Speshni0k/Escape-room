@@ -46,29 +46,37 @@
         {
             <p class="text-secondary">Add the first room. Players go through rooms in this order.</p>
         }
-        <ol class="list-group list-group-numbered mb-4">
-            @foreach (var r in rooms)
+        <div class="room-grid mb-4">
+            @foreach (var (r, n) in rooms.Select((r, i) => (r, i + 1)))
             {
-                <li class="list-group-item d-flex align-items-center gap-2">
-                    <img src="/images/@r.Image" alt="" class="thumb-sm rounded" />
-                    <span class="flex-grow-1">@r.Title <span class="text-secondary small">(@r.Zones.Count zones)</span></span>
-                    @if (r != rooms.First())
-                    {
-                        <form asp-controller="Rooms" asp-action="Move" asp-route-id="@r.Id" asp-route-up="true" method="post">
-                            <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Move @r.Title up">&uarr;</button>
-                        </form>
-                    }
-                    @if (r != rooms.Last())
-                    {
-                        <form asp-controller="Rooms" asp-action="Move" asp-route-id="@r.Id" asp-route-up="false" method="post">
-                            <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Move @r.Title down">&darr;</button>
-                        </form>
-                    }
-                    <a class="btn btn-sm btn-outline-secondary" asp-controller="Zones" asp-action="Index" asp-route-roomId="@r.Id">Zones</a>
-                    <a class="btn btn-sm btn-outline-secondary" asp-controller="Rooms" asp-action="Edit" asp-route-id="@r.Id">Edit</a>
-                </li>
+                <article class="my-quest">
+                    <a asp-controller="Zones" asp-action="Index" asp-route-roomId="@r.Id" class="my-quest-cover" tabindex="-1" aria-hidden="true">
+                        <img src="/images/@r.Image" alt="" class="quest-cover" />
+                        <span class="room-number">@n</span>
+                    </a>
+                    <div class="my-quest-body">
+                        <h3 class="quest-title"><a asp-controller="Rooms" asp-action="Edit" asp-route-id="@r.Id">@r.Title</a></h3>
+                        <ul class="my-quest-stats"><li>@r.Zones.Count @(r.Zones.Count == 1 ? "zone" : "zones")</li></ul>
+                        <div class="my-quest-actions">
+                            <a class="btn btn-sm btn-primary" asp-controller="Zones" asp-action="Index" asp-route-roomId="@r.Id">Zones</a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-controller="Rooms" asp-action="Edit" asp-route-id="@r.Id">Edit</a>
+                            @if (n > 1)
+                            {
+                                <form asp-controller="Rooms" asp-action="Move" asp-route-id="@r.Id" asp-route-up="true" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Move @r.Title earlier" title="Earlier">&larr;</button>
+                                </form>
+                            }
+                            @if (n < rooms.Count)
+                            {
+                                <form asp-controller="Rooms" asp-action="Move" asp-route-id="@r.Id" asp-route-up="false" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Move @r.Title later" title="Later">&rarr;</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </article>
             }
-        </ol>
+        </div>
 
         <h2 class="h5">Items</h2>
         <p class="text-secondary small">Things players pick up, use on zones or combine with each other.</p>

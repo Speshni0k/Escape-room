@@ -1,19 +1,30 @@
+@using System.Globalization
 @model List<QuestCard>
 
 <div class="quest-grid">
     @foreach (var q in Model)
     {
-        <a class="quest-card" asp-controller="Quests" asp-action="Details" asp-route-id="@q.Id">
-            <img src="@(q.CoverImage != null ? "/images/" + q.CoverImage : Url.Content("~/img/quest-placeholder.svg"))" alt="" class="quest-cover" />
-            <div class="p-3">
-                <div class="quest-title">@q.Title</div>
-                <div class="small text-secondary">by @q.Author</div>
-                <div class="small text-secondary mt-1">@q.Rooms rooms · @q.TimeLimitMinutes min · @q.Escapes escaped</div>
+        <article class="my-quest">
+            <a asp-controller="Quests" asp-action="Details" asp-route-id="@q.Id" class="my-quest-cover" tabindex="-1" aria-hidden="true">
+                <img src="@(q.CoverImage != null ? "/images/" + q.CoverImage : Url.Content("~/img/quest-placeholder.svg"))" alt="" class="quest-cover" />
                 @if (q.Rating is double rating)
                 {
-                    <div class="small mt-1"><span class="rating">&#9733; @rating.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</span> <span class="text-secondary">(@q.RatingCount)</span></div>
+                    <span class="rating-badge">&#9733; @rating.ToString("0.0", CultureInfo.InvariantCulture)</span>
                 }
+            </a>
+            <div class="my-quest-body">
+                <h2 class="quest-title"><a asp-controller="Quests" asp-action="Details" asp-route-id="@q.Id">@q.Title</a></h2>
+                <div class="small text-secondary mb-2">by <a asp-controller="Profile" asp-action="Author" asp-route-name="@q.Author">@q.Author</a></div>
+                <ul class="my-quest-stats">
+                    <li>@q.Rooms @(q.Rooms == 1 ? "room" : "rooms")</li>
+                    <li>@q.TimeLimitMinutes min</li>
+                    <li>@q.Escapes escaped</li>
+                    @if (q.RatingCount > 0) { <li>@q.RatingCount @(q.RatingCount == 1 ? "rating" : "ratings")</li> }
+                </ul>
+                <div class="my-quest-actions">
+                    <a class="btn btn-sm btn-primary" asp-controller="Quests" asp-action="Details" asp-route-id="@q.Id">Play</a>
+                </div>
             </div>
-        </a>
+        </article>
     }
 </div>

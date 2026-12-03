@@ -182,3 +182,16 @@ input.scene-img { cursor: crosshair; }
 .nav-pills { --bs-nav-pills-link-active-bg: var(--er-accent); --bs-nav-pills-link-active-color: var(--er-bg); }
 .nav-pills .nav-link:not(.active) { color: var(--er-text); }
 .nav-pills .nav-link:not(.active):hover { color: var(--er-accent); }
+/* Badges on card covers */
+.rating-badge, .count-badge { position: absolute; top: 10px; right: 10px; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; backdrop-filter: blur(4px); }
+.rating-badge { background: rgba(18, 16, 14, 0.75); color: var(--er-accent); }
+.count-badge { background: rgba(212, 162, 76, 0.92); color: #12100E; }
+.room-number { position: absolute; bottom: 10px; left: 10px; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(18, 16, 14, 0.8); color: var(--er-accent); font-family: Georgia, serif; font-weight: 600; }
+
+/* Smaller cards (rooms in the editor) */
+.room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
+.room-grid .my-quest-body { padding: 10px 12px 12px; }
+.room-grid .quest-title { font-size: 1rem; }
+.my-quest-actions form { display: inline; }
+.moderation-reasons { list-style: none; padding: 0; margin: 0 0 10px; font-size: 0.85rem; }
+.moderation-reasons li { background: var(--er-raised); border-left: 3px solid var(--er-danger); padding: 4px 8px; margin-bottom: 4px; }

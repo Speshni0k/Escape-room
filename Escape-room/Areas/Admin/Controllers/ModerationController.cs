@@ -26,7 +26,7 @@ namespace Escape_room.Areas.Admin.Controllers
             var rows = await query
                 .OrderByDescending(q => db.Reports.Count(r => r.QuestId == q.Id)).ThenByDescending(q => q.CreatedAt)
                 .Take(200)
-                .Select(q => new ModerationRow(q.Id, q.Title,
+                .Select(q => new ModerationRow(q.Id, q.Title, q.CoverImage,
                     db.Profiles.Where(p => p.UserId == q.AuthorId).Select(p => p.DisplayName).FirstOrDefault() ?? "(no nickname)",
                     q.AuthorId, q.IsPublished, q.IsHidden, q.HiddenReason, q.CreatedAt,
                     db.Reports.Count(r => r.QuestId == q.Id),
