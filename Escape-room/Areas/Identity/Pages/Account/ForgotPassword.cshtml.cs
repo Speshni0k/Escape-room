@@ -23,8 +23,10 @@ namespace Escape_room.Areas.Identity.Pages.Account
             if (!ModelState.IsValid) return Page();
 
             // Same answer whether the account exists or not, so the form can't be used to find registered emails.
+            // Unconfirmed accounts get the link too (Identity's own page silently sent nothing to them);
+            // using it proves the player owns the inbox, so ResetPassword confirms the email as well.
             var user = await users.FindByEmailAsync(Input.Email);
-            if (user != null && await users.IsEmailConfirmedAsync(user))
+            if (user != null)
             {
                 var token = await users.GeneratePasswordResetTokenAsync(user);
                 var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));

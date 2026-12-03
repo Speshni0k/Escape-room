@@ -47,6 +47,13 @@ namespace Escape_room.Areas.Identity.Pages.Account
                 return Page();
             }
 
+            // The link came by email, so the player owns that inbox: no separate confirmation needed any more.
+            if (!await users.IsEmailConfirmedAsync(user))
+            {
+                user.EmailConfirmed = true;
+                await users.UpdateAsync(user);
+            }
+
             // A short lockout from wrong passwords ends with the reset; a ban by a moderator (far-future lockout) stays.
             var lockoutEnd = await users.GetLockoutEndDateAsync(user);
             if (lockoutEnd != null && lockoutEnd < DateTimeOffset.UtcNow.AddDays(1))
