@@ -1,18 +1,24 @@
 using System.Text.RegularExpressions;
+using Escape_room.Data;
+using Escape_room.Models;
+using Microsoft.EntityFrameworkCore;
 using SkiaSharp;
 
 namespace Escape_room.Services
 {
-    // Stores uploaded images outside wwwroot under random names.
+    // Checks, cleans and stores uploaded pictures under random names.
     // The file type comes from the file's own bytes; the client's name and content type are ignored.
-    public partial class ImageStorage(string directory)
+    public partial class ImageStorage(ApplicationDbContext db)
     {
         public const long MaxBytes = 5 * 1024 * 1024;
+        public const string ContentType = "image/webp";
         private const int MaxWidth = 1920;
         private const long MaxPixels = 40_000_000; // refuses "decompression bombs" before decoding
 
-        [GeneratedRegex("^[0-9a-f]{32}\\.(jpg|png|webp)$")]
+        [GeneratedRegex("^[0-9a-f]{32}\\.webp$")]
         private static partial Regex SafeName();
+
+        public static bool IsSafeName(string? name) => name != null && SafeName().IsMatch(name);
 
         public static string? DetectExtension(ReadOnlySpan<byte> head)
         {
@@ -22,8 +28,8 @@ namespace Escape_room.Services
             return null;
         }
 
-        // Returns the stored file name, or null with an error message for the user.
-        public async Task<(string? Name, string? Error)> SaveAsync(IFormFile file)
+        // Validates and re-encodes an upload. Returns WebP bytes, or null with an error message for the user.
+        public static async Task<(byte[]? Webp, string? Error)> PrepareAsync(IFormFile file)
         {
             if (file.Length == 0) return (null, "The file is empty.");
             if (file.Length > MaxBytes) return (null, "The image must be 5 MB or smaller.");
@@ -34,12 +40,30 @@ namespace Escape_room.Services
             if (DetectExtension(bytes) == null) return (null, "Only JPEG, PNG and WebP images are allowed.");
 
             var webp = ReEncode(bytes);
-            if (webp == null) return (null, "This image could not be read. Try saving it again as PNG or JPEG.");
+            return webp == null ? (null, "This image could not be read. Try saving it again as PNG or JPEG.") : (webp, null);
+        }
 
-            Directory.CreateDirectory(directory);
+        // Returns the stored name, or null with an error message for the user.
+        public async Task<(string? Name, string? Error)> SaveAsync(IFormFile file)
+        {
+            var (webp, error) = await PrepareAsync(file);
+            if (webp == null) return (null, error);
+
             var name = $"{Guid.NewGuid():N}.webp";
-            await File.WriteAllBytesAsync(Path.Combine(directory, name), webp);
+            db.Images.Add(new StoredImage { Name = name, Data = webp, CreatedAt = DateTime.UtcNow });
+            await db.SaveChangesAsync();
             return (name, null);
+        }
+
+        public async Task<byte[]?> GetAsync(string? name) =>
+            IsSafeName(name) ? await db.Images.AsNoTracking().Where(i => i.Name == name).Select(i => i.Data).FirstOrDefaultAsync() : null;
+
+        public Task DeleteAsync(string? name) => DeleteAsync([name]);
+
+        public async Task DeleteAsync(IEnumerable<string?> names)
+        {
+            var list = names.Where(IsSafeName).Select(n => n!).ToList();
+            if (list.Count > 0) await db.Images.Where(i => list.Contains(i.Name)).ExecuteDeleteAsync();
         }
 
         // Decodes and re-encodes the picture as WebP. This drops EXIF (GPS location, camera data) and anything
@@ -96,41 +120,5 @@ namespace Escape_room.Services
             canvas.DrawImage(image, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest));
             return dst;
         }
-
-        public string? GetPath(string? name)
-        {
-            if (name == null || !SafeName().IsMatch(name)) return null;
-            var path = Path.Combine(directory, name);
-            return File.Exists(path) ? path : null;
-        }
-
-        // Removes files no row points to (e.g. after an account and its quests were deleted).
-        // Files younger than an hour are kept so an upload that is still being saved is not lost.
-        public int DeleteUnreferenced(IReadOnlySet<string> referenced)
-        {
-            if (!Directory.Exists(directory)) return 0;
-            var removed = 0;
-            foreach (var path in Directory.EnumerateFiles(directory))
-            {
-                var name = Path.GetFileName(path);
-                if (referenced.Contains(name) || File.GetLastWriteTimeUtc(path) > DateTime.UtcNow.AddHours(-1)) continue;
-                File.Delete(path);
-                removed++;
-            }
-            return removed;
-        }
-
-        public void Delete(string? name)
-        {
-            var path = GetPath(name);
-            if (path != null) File.Delete(path);
-        }
-
-        public static string ContentType(string name) => Path.GetExtension(name) switch
-        {
-            ".png" => "image/png",
-            ".webp" => "image/webp",
-            _ => "image/jpeg",
-        };
     }
 }

@@ -31,7 +31,7 @@ namespace Escape_room.Areas.Studio.Controllers
                 TempData["Error"] = error;
                 return RedirectToAction(nameof(Edit), new { id });
             }
-            images.Delete(zone.CloseUpImage);
+            await images.DeleteAsync(zone.CloseUpImage);
             zone.CloseUpImage = name;
             await Db.SaveChangesAsync();
             return RedirectToAction(nameof(Edit), new { id });
@@ -42,7 +42,7 @@ namespace Escape_room.Areas.Studio.Controllers
         {
             var zone = await MyZones.FirstOrDefaultAsync(z => z.Id == id);
             if (zone == null) return NotFound();
-            images.Delete(zone.CloseUpImage);
+            await images.DeleteAsync(zone.CloseUpImage);
             zone.CloseUpImage = null;
             await Db.SaveChangesAsync();
             return RedirectToAction(nameof(Edit), new { id });
@@ -194,7 +194,7 @@ namespace Escape_room.Areas.Studio.Controllers
             if (zone == null) return NotFound();
             Db.Zones.Remove(zone);
             await Db.SaveChangesAsync();
-            images.Delete(zone.CloseUpImage);
+            await images.DeleteAsync(zone.CloseUpImage);
             return RedirectToAction(nameof(Index), new { roomId = zone.RoomId });
         }
 

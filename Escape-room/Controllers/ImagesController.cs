@@ -7,12 +7,13 @@ namespace Escape_room.Controllers
     public class ImagesController(ImageStorage storage) : Controller
     {
         [HttpGet("images/{name}")]
-        public IActionResult Get(string name)
+        public async Task<IActionResult> Get(string name)
         {
-            var path = storage.GetPath(name);
-            if (path == null) return NotFound();
-            Response.Headers.CacheControl = "private, max-age=86400";
-            return PhysicalFile(path, ImageStorage.ContentType(name));
+            var data = await storage.GetAsync(name);
+            if (data == null) return NotFound();
+            // Names are random and never reused, so the browser may keep the picture.
+            Response.Headers.CacheControl = "private, max-age=31536000, immutable";
+            return File(data, ImageStorage.ContentType);
         }
     }
 }

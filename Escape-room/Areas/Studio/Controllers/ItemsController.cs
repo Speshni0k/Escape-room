@@ -55,7 +55,7 @@ namespace Escape_room.Areas.Studio.Controllers
             {
                 var (name, error) = await images.SaveAsync(form.Image);
                 if (error != null) { ModelState.AddModelError(nameof(form.Image), error); return View(form); }
-                images.Delete(item.Image);
+                await images.DeleteAsync(item.Image);
                 item.Image = name;
             }
             item.Name = form.Name.Trim();
@@ -71,7 +71,7 @@ namespace Escape_room.Areas.Studio.Controllers
             if (item == null) return NotFound();
             Db.Items.Remove(item);
             await Db.SaveChangesAsync();
-            images.Delete(item.Image);
+            await images.DeleteAsync(item.Image);
             return RedirectToAction("Edit", "Quests", new { id = item.QuestId });
         }
 

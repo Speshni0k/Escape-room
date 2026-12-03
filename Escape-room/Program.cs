@@ -1,27 +1,38 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Escape_room.Data;
 using Escape_room.Security;
 using Escape_room.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Local secrets live next to README (git-ignored), not in %APPDATA%\UserSecrets.
 builder.Configuration.AddJsonFile(Path.Combine(builder.Environment.ContentRootPath, "..", "secrets.json"), optional: true);
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+// Kerberos (GSS) encryption is off: Supabase doesn't use it, and slim Docker images don't ship its library.
+var connectionString = new NpgsqlConnectionStringBuilder(
+    builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found."))
+    { GssEncryptionMode = GssEncryptionMode.Disable }.ConnectionString;
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-// No email sender yet, so accounts work without confirmation.
+// With SMTP set up, new accounts must confirm their email (Identity only sends password resets to
+// confirmed addresses). Without it the site still works, just without confirmation or password reset.
+var emailEnabled = SmtpEmailSender.IsConfigured(builder.Configuration);
+if (emailEnabled) builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
+
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     {
-        options.SignIn.RequireConfirmedAccount = false;
+        options.SignIn.RequireConfirmedAccount = emailEnabled;
         options.User.RequireUniqueEmail = true;
         options.Password.RequiredLength = 12;
         options.Lockout.AllowedForNewUsers = true;
@@ -75,9 +86,29 @@ builder.Services.AddRateLimiter(o =>
 });
 
 builder.Services.AddScoped<QuestRemover>();
-builder.Services.AddSingleton(new ImageStorage(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "uploads")));
+builder.Services.AddScoped<ImageStorage>();
+builder.Services.AddHealthChecks();
+
+// Cookie encryption keys live in the database, so restarts and redeploys don't log players out.
+builder.Services.AddDataProtection().PersistKeysToDbContext<ApplicationDbContext>().SetApplicationName("EscapeRoom");
+
+// Hosts like Render or Railway put a proxy in front of the app. Only when "Proxy:Trusted" is true do we
+// believe its X-Forwarded-* headers; otherwise anyone could fake their IP and dodge the rate limits.
+var behindProxy = builder.Configuration.GetValue<bool>("Proxy:Trusted");
+if (behindProxy)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(o =>
+    {
+        o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        o.ForwardLimit = 1;
+        o.KnownIPNetworks.Clear();
+        o.KnownProxies.Clear();
+    });
+}
 
 var app = builder.Build();
+
+if (behindProxy) app.UseForwardedHeaders();
 
 if (app.Environment.IsDevelopment())
 {
@@ -103,7 +134,8 @@ app.Use(async (ctx, next) =>
     await next();
 });
 
-app.UseHttpsRedirection();
+// Behind a hosting proxy, HTTPS is enforced by the proxy itself.
+if (!behindProxy) app.UseHttpsRedirection();
 // Fixed culture so numbers like 12.5 parse the same on any server.
 app.UseRequestLocalization("en-US");
 app.UseRouting();
@@ -112,6 +144,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets().AllowAnonymous();
+app.MapHealthChecks("/health").AllowAnonymous();
 
 app.MapControllerRoute(
     name: "areas",

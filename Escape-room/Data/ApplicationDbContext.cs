@@ -1,10 +1,12 @@
-﻿using Escape_room.Models;
+using Escape_room.Models;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Escape_room.Data
 {
-    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
+    // Also stores the keys that encrypt login cookies, so restarts and redeploys don't log everyone out.
+    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options), IDataProtectionKeyContext
     {
         public DbSet<Quest> Quests => Set<Quest>();
         public DbSet<Room> Rooms => Set<Room>();
@@ -17,6 +19,8 @@ namespace Escape_room.Data
         public DbSet<PlayerProfile> Profiles => Set<PlayerProfile>();
         public DbSet<QuestReport> Reports => Set<QuestReport>();
         public DbSet<QuestRating> Ratings => Set<QuestRating>();
+        public DbSet<StoredImage> Images => Set<StoredImage>();
+        public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -45,6 +49,7 @@ namespace Escape_room.Data
 
             builder.Entity<RunItem>().HasKey(ri => new { ri.RunId, ri.ItemId });
             builder.Entity<RunZoneState>().HasKey(s => new { s.RunId, s.ZoneId });
+            builder.Entity<RunRoomHint>().HasKey(h => new { h.RunId, h.RoomId });
 
             builder.Entity<PlayerProfile>().HasIndex(p => p.NormalizedName).IsUnique();
             builder.Entity<PlayerProfile>().HasOne(p => p.User).WithOne()

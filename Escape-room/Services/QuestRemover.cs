@@ -18,7 +18,7 @@ namespace Escape_room.Services
                 .Append(quest.CoverImage).ToList();
             db.Quests.Remove(quest);
             await db.SaveChangesAsync();
-            files.ForEach(images.Delete);
+            await images.DeleteAsync(files);
         }
     }
 }

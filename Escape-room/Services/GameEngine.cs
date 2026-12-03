@@ -100,12 +100,20 @@ namespace Escape_room.Services
         public static List<string> Hints(Room room) =>
             new[] { room.Hint1, room.Hint2 }.Where(h => !string.IsNullOrWhiteSpace(h)).Select(h => h!).ToList();
 
+        public static int HintsTaken(Run run, Room room) => run.RoomHints.FirstOrDefault(h => h.RoomId == room.Id)?.Count ?? 0;
+
         public static GameOutcome TakeHint(Run run, Room room)
         {
             var hints = Hints(room);
-            if (run.HintsUsedInRoom >= hints.Count) return new("No more hints in this room.", OutcomeKind.Info);
-            var hint = hints[run.HintsUsedInRoom];
-            run.HintsUsedInRoom++;
+            var taken = run.RoomHints.FirstOrDefault(h => h.RoomId == room.Id);
+            if ((taken?.Count ?? 0) >= hints.Count) return new("No more hints in this room.", OutcomeKind.Info);
+            if (taken == null)
+            {
+                taken = new RunRoomHint { RunId = run.Id, RoomId = room.Id };
+                run.RoomHints.Add(taken);
+            }
+            var hint = hints[taken.Count];
+            taken.Count++;
             run.HintsUsed++;
             return new($"Hint: {hint}", OutcomeKind.Info);
         }
@@ -150,7 +158,6 @@ namespace Escape_room.Services
             var mechanism = room.Zones.Where(z => z.Type is ZoneType.Step or ZoneType.Switch).ToList();
             run.MechanismSolved = mechanism.Count > 0 && mechanism.All(z => Peek(run, z)?.IsSolved == true);
             run.SequenceProgress = run.MechanismSolved ? mechanism.Count(z => z.Type == ZoneType.Step) : 0;
-            run.HintsUsedInRoom = 0;
         }
 
         // Final time with hint penalties; only meaningful for won runs.

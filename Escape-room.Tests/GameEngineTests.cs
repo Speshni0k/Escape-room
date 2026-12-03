@@ -139,6 +139,15 @@ namespace Escape_room.Tests
             Assert.Equal("No more hints in this room.", GameEngine.TakeHint(run, room).Text);
             Assert.Equal(1, run.HintsUsed);
 
+            // Leaving and coming back keeps the hint: it is shown again, not charged again.
+            var other = new Room { Id = 2, Order = 2, Title = "Next", Image = "n", Hint1 = "Look down." };
+            GameEngine.AdvanceRoom(run, [room, other], DateTime.UtcNow);
+            Assert.Equal(0, GameEngine.HintsTaken(run, other));
+            GameEngine.GoBack(run, room);
+            Assert.Equal(1, GameEngine.HintsTaken(run, room));
+            Assert.Equal("No more hints in this room.", GameEngine.TakeHint(run, room).Text);
+            Assert.Equal(1, run.HintsUsed);
+
             var quest = new Quest { AuthorId = "a", Title = "q", HintPenaltySeconds = 60 };
             run.FinishedAt = run.StartedAt.AddMinutes(5);
             Assert.Equal(TimeSpan.FromMinutes(6), GameEngine.Score(run, quest));

@@ -14,6 +14,16 @@ namespace Escape_room.Tests
             Assert.Equal((10.0, 10.0, 40.0, 40.0), a);
         }
 
+        [Theory]
+        [InlineData(480, 240, 135, 480, 270)]   // half size: doubled
+        [InlineData(336, 168, 94, 480, 269)]    // phone size
+        [InlineData(960, 100, 50, 100, 50)]     // full size: unchanged
+        [InlineData(123, 100, 50, 100, 50)]     // tampered width: treated as full size
+        public void ClicksOnSmallerScenesScaleBack(int width, int x, int y, int ex, int ey)
+        {
+            Assert.Equal((ex, ey), SceneGeometry.FromDisplay(x, y, width));
+        }
+
         [Fact]
         public void ClicksOutsideTheImageAreClamped()
         {

@@ -94,7 +94,7 @@ input.scene-img { cursor: crosshair; }
 /* Game screen */
 .play-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; background: var(--er-surface); border: 1px solid var(--er-border); border-radius: 8px; padding: 10px 14px; margin-bottom: 1rem; }
 .play-layout { display: grid; grid-template-columns: minmax(0, 960px) minmax(260px, 1fr); gap: 1rem; align-items: start; }
-@media (max-width: 1300px) { .play-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1399.98px) { .play-layout { grid-template-columns: minmax(0, 1fr); } }
 .scene-play { cursor: zoom-in; }
 .play-side { display: flex; flex-direction: column; gap: 0.75rem; }
 .side-block { background: var(--er-surface); border: 1px solid var(--er-border); border-radius: 8px; padding: 12px; }
@@ -151,3 +151,13 @@ input.scene-img { cursor: crosshair; }
 .stat { background: var(--er-surface); border: 1px solid var(--er-border); border-radius: 8px; padding: 12px 18px; min-width: 140px; }
 .stat-value { font-size: 1.6rem; color: var(--er-accent); font-family: Georgia, serif; }
 .stat-label { color: var(--er-muted); font-size: 0.85rem; }
+/* Responsive game scene: five fixed sizes, one visible at a time (see SceneGeometry.DisplayWidths). */
+.scene-responsive { --w: 960px; width: var(--w); height: calc(var(--w) * 9 / 16); position: relative; }
+.scene-form { display: none; }
+.scene-form input { display: block; width: var(--w); height: calc(var(--w) * 9 / 16); object-fit: cover; border-radius: 8px; }
+.scene-w960 { display: block; }
+@media (max-width: 1199.98px) { .scene-responsive { --w: 880px; } .scene-w960 { display: none; } .scene-w880 { display: block; } }
+@media (max-width: 991.98px) { .scene-responsive { --w: 640px; } .scene-w880 { display: none; } .scene-w640 { display: block; } }
+@media (max-width: 767.98px) { .scene-responsive { --w: 480px; } .scene-w640 { display: none; } .scene-w480 { display: block; } }
+@media (max-width: 575.98px) { .scene-responsive { --w: 336px; } .scene-w480 { display: none; } .scene-w336 { display: block; } }
+@media (max-width: 575.98px) { .play-bar { gap: 0.5rem; font-size: 0.9rem; } }

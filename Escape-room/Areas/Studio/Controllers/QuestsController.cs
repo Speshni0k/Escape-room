@@ -79,7 +79,7 @@ namespace Escape_room.Areas.Studio.Controllers
             {
                 var (name, error) = await images.SaveAsync(form.Cover);
                 if (error != null) { ModelState.AddModelError(nameof(form.Cover), error); return View(form); }
-                images.Delete(quest.CoverImage);
+                await images.DeleteAsync(quest.CoverImage);
                 quest.CoverImage = name;
             }
 

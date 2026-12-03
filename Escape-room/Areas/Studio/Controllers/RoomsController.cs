@@ -88,7 +88,7 @@ namespace Escape_room.Areas.Studio.Controllers
                     await SetItemsAsync(room.QuestId);
                     return View(form);
                 }
-                images.Delete(room.Image);
+                await images.DeleteAsync(room.Image);
                 room.Image = name!;
             }
 
@@ -108,7 +108,7 @@ namespace Escape_room.Areas.Studio.Controllers
             var files = room.Zones.Select(z => z.CloseUpImage).Append(room.Image).ToList();
             Db.Rooms.Remove(room);
             await Db.SaveChangesAsync();
-            files.ForEach(images.Delete);
+            await images.DeleteAsync(files);
             return RedirectToAction("Edit", "Quests", new { id = room.QuestId });
         }
 

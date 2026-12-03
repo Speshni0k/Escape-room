@@ -67,14 +67,17 @@
             </form>
         }
 
-        <div class="scene-wrap">
-            <div class="scene">
-                <form asp-action="Click" asp-route-runId="@runId" method="post">
+        @* One form per screen size; CSS shows only the one that fits, and its width tells the server how to scale the click. *@
+        <div class="scene scene-responsive">
+            @foreach (var w in SceneGeometry.DisplayWidths)
+            {
+                <form asp-action="Click" asp-route-runId="@runId" method="post" class="scene-form scene-w@(w)">
+                    <input type="hidden" name="w" value="@w" />
                     <input type="image" name="scene" src="/images/@Model.Room.Image" alt="The room. Click anything that looks interesting."
-                           width="@SceneGeometry.Width" height="@SceneGeometry.Height" class="scene-img scene-play" />
+                           width="@w" height="@SceneGeometry.DisplayHeight(w)" class="scene-play" />
                 </form>
-                <div class="timeout-cover" style="--left: @Model.SecondsLeft">Time's up</div>
-            </div>
+            }
+            <div class="timeout-cover" style="--left: @Model.SecondsLeft">Time's up</div>
         </div>
     </div>
 

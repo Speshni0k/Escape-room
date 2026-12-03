@@ -42,8 +42,8 @@ namespace Escape_room.Controllers
                 RoomCount = rooms.Count,
                 SecondsLeft = Math.Max(0, (int)Math.Ceiling((GameEngine.Deadline(run, run.Quest) - DateTime.UtcNow).TotalSeconds)),
                 Inventory = await db.Items.AsNoTracking().Where(i => inventoryIds.Contains(i.Id)).OrderBy(i => i.Name).ToListAsync(),
-                HintsShown = hints.Take(run.HintsUsedInRoom).ToList(),
-                HintsLeft = hints.Count - run.HintsUsedInRoom,
+                HintsShown = hints.Take(GameEngine.HintsTaken(run, room!)).ToList(),
+                HintsLeft = hints.Count - GameEngine.HintsTaken(run, room!),
                 Message = TempData["Message"] as string,
                 MessageKind = Enum.TryParse<OutcomeKind>(TempData["Kind"] as string, out var kind) ? kind : OutcomeKind.Info,
                 Puzzle = puzzle,
@@ -66,10 +66,11 @@ namespace Escape_room.Controllers
         }
 
         [HttpPost("click")]
-        public async Task<IActionResult> Click(int runId, [FromForm(Name = "scene.x")] int x, [FromForm(Name = "scene.y")] int y)
+        public async Task<IActionResult> Click(int runId, [FromForm(Name = "scene.x")] int x, [FromForm(Name = "scene.y")] int y, int w = SceneGeometry.Width)
         {
             var (run, room, result) = await LoadAsync(runId);
             if (result != null) return result;
+            (x, y) = SceneGeometry.FromDisplay(x, y, w);
 
             var zone = GameEngine.HitTest(room!.Zones, x, y);
             var outcome = zone == null
@@ -160,6 +161,7 @@ namespace Escape_room.Controllers
                 .Include(r => r.Quest)
                 .Include(r => r.Inventory)
                 .Include(r => r.ZoneStates)
+                .Include(r => r.RoomHints)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(r => r.Id == runId && r.UserId == UserId);
             if (run == null || !QuestAccess.CanSee(run.Quest, UserId, User.IsInRole(Roles.Admin))) return (null, null, NotFound());

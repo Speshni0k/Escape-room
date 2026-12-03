@@ -291,9 +291,6 @@ namespace Escape_room.Data.Migrations
                     b.Property<int>("HintsUsed")
                         .HasColumnType("integer");
 
-                    b.Property<int>("HintsUsedInRoom")
-                        .HasColumnType("integer");
-
                     b.Property<int>("MaxRoomOrder")
                         .HasColumnType("integer");
 
@@ -343,6 +340,24 @@ namespace Escape_room.Data.Migrations
                     b.ToTable("RunItems");
                 });
 
+            modelBuilder.Entity("Escape_room.Models.RunRoomHint", b =>
+                {
+                    b.Property<int>("RunId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RoomId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer");
+
+                    b.HasKey("RunId", "RoomId");
+
+                    b.HasIndex("RoomId");
+
+                    b.ToTable("RunRoomHint");
+                });
+
             modelBuilder.Entity("Escape_room.Models.RunZoneState", b =>
                 {
                     b.Property<int>("RunId")
@@ -362,6 +377,24 @@ namespace Escape_room.Data.Migrations
                     b.HasIndex("ZoneId");
 
                     b.ToTable("RunZoneStates");
+                });
+
+            modelBuilder.Entity("Escape_room.Models.StoredImage", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("Images");
                 });
 
             modelBuilder.Entity("Escape_room.Models.Zone", b =>
@@ -444,6 +477,25 @@ namespace Escape_room.Data.Migrations
                     b.HasIndex("RoomId");
 
                     b.ToTable("Zones");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Xml")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DataProtectionKeys");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -808,6 +860,25 @@ namespace Escape_room.Data.Migrations
                     b.Navigation("Run");
                 });
 
+            modelBuilder.Entity("Escape_room.Models.RunRoomHint", b =>
+                {
+                    b.HasOne("Escape_room.Models.Room", "Room")
+                        .WithMany()
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Escape_room.Models.Run", "Run")
+                        .WithMany("RoomHints")
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Room");
+
+                    b.Navigation("Run");
+                });
+
             modelBuilder.Entity("Escape_room.Models.RunZoneState", b =>
                 {
                     b.HasOne("Escape_room.Models.Run", "Run")
@@ -920,6 +991,8 @@ namespace Escape_room.Data.Migrations
             modelBuilder.Entity("Escape_room.Models.Run", b =>
                 {
                     b.Navigation("Inventory");
+
+                    b.Navigation("RoomHints");
 
                     b.Navigation("ZoneStates");
                 });
