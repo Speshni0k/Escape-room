@@ -1,31 +1,74 @@
-html {
-  font-size: 14px;
+/* Palette: candlelit study */
+:root, [data-bs-theme="dark"] {
+  --er-bg: #12100E;
+  --er-surface: #1C1815;
+  --er-raised: #26201B;
+  --er-border: #3A322A;
+  --er-text: #EDE4D3;
+  --er-muted: #A89A86;
+  --er-accent: #D4A24C;
+  --er-accent-hover: #E6B865;
+  --er-mystery: #4FA3A0;
+  --er-success: #7FB069;
+  --er-danger: #E05A47;
+  --er-paper: #E9DCC0;
+  --er-ink: #2A2118;
+
+  --bs-body-bg: var(--er-bg);
+  --bs-body-color: var(--er-text);
+  --bs-secondary-color: var(--er-muted);
+  --bs-border-color: var(--er-border);
+  --bs-tertiary-bg: var(--er-surface);
+  --bs-link-color: var(--er-mystery);
+  --bs-link-color-rgb: 79, 163, 160;
+  --bs-link-hover-color: #6FBDBA;
+  --bs-link-hover-color-rgb: 111, 189, 186;
+  --bs-danger-text-emphasis: var(--er-danger);
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
+html { font-size: 15px; position: relative; min-height: 100%; }
+@media (min-width: 768px) { html { font-size: 16px; } }
+body { margin-bottom: 60px; }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
+.brand { color: var(--er-accent); font-family: Georgia, "Times New Roman", serif; }
+.brand:hover { color: var(--er-accent-hover); }
 
-html {
-  position: relative;
-  min-height: 100%;
+.btn-primary {
+  --bs-btn-bg: var(--er-accent); --bs-btn-border-color: var(--er-accent); --bs-btn-color: var(--er-bg);
+  --bs-btn-hover-bg: var(--er-accent-hover); --bs-btn-hover-border-color: var(--er-accent-hover); --bs-btn-hover-color: var(--er-bg);
+  --bs-btn-active-bg: var(--er-accent-hover); --bs-btn-active-color: var(--er-bg);
 }
-
-body {
-  margin-bottom: 60px;
+.btn-outline-primary {
+  --bs-btn-color: var(--er-accent); --bs-btn-border-color: var(--er-accent);
+  --bs-btn-hover-bg: var(--er-accent); --bs-btn-hover-border-color: var(--er-accent); --bs-btn-hover-color: var(--er-bg);
 }
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem var(--er-bg), 0 0 0 0.25rem var(--er-mystery);
 }
+.form-control, .form-select, .list-group-item { background-color: var(--er-surface); }
+.table { --bs-table-bg: transparent; }
+.text-danger { color: var(--er-danger) !important; }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.form-narrow { max-width: 640px; }
+.thumb { max-width: 320px; height: auto; }
+.thumb-sm { width: 64px; height: 36px; object-fit: cover; }
+.thumb-xs { width: 32px; height: 32px; object-fit: cover; }
+.cell-text { max-width: 320px; }
+
+/* Room scene: always 960x540 so <input type="image"> clicks map to fixed coordinates. */
+.scene-wrap { overflow-x: auto; }
+.scene { position: relative; width: 960px; height: 540px; }
+.scene-img { display: block; width: 960px; height: 540px; object-fit: cover; border-radius: 8px; }
+input.scene-img { cursor: crosshair; }
+.zone-box {
+  position: absolute; pointer-events: none; padding: 2px 6px; font-size: 12px;
+  border: 2px dashed var(--er-mystery); background: rgba(79, 163, 160, 0.15); color: var(--er-text); border-radius: 4px;
+}
+.zone-lock { border-color: var(--er-danger); background: rgba(224, 90, 71, 0.15); }
+.zone-item { border-color: var(--er-accent); background: rgba(212, 162, 76, 0.15); }
+.zone-exit { border-color: var(--er-success); background: rgba(127, 176, 105, 0.15); }
+.zone-selected { border-style: solid; border-color: var(--er-accent); background: rgba(212, 162, 76, 0.25); }
+.corner-mark {
+  position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; pointer-events: none;
+  border: 2px solid var(--er-accent); border-radius: 50%;
 }

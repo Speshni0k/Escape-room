@@ -1,0 +1,11 @@
+@model QuestForm
+@{
+    ViewData["Title"] = "New quest";
+}
+
+<h1 class="h3 mb-3">New quest</h1>
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="form-narrow">
+    <partial name="_QuestFields" model="Model" />
+    <button type="submit" class="btn btn-primary">Create quest</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>

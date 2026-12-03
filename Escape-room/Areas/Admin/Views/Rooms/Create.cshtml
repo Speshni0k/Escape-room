@@ -1,0 +1,11 @@
+@model RoomForm
+@{
+    ViewData["Title"] = "New room";
+}
+
+<a asp-controller="Quests" asp-action="Edit" asp-route-id="@Model.QuestId" class="d-inline-block mb-2">&larr; Back to quest</a>
+<h1 class="h3 mb-3">New room</h1>
+<form asp-action="Create" asp-route-questId="@Model.QuestId" method="post" enctype="multipart/form-data" class="form-narrow">
+    <partial name="_RoomFields" model="Model" />
+    <button type="submit" class="btn btn-primary">Create room and add zones</button>
+</form>

@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Escape_room.Models
 {
@@ -7,7 +7,7 @@ namespace Escape_room.Models
         public int Id { get; set; }
         [MaxLength(200)] public required string Title { get; set; }
         public string? Description { get; set; }
-        [MaxLength(500)] public string? CoverImageUrl { get; set; }
+        [MaxLength(100)] public string? CoverImage { get; set; }
         public int TimeLimitMinutes { get; set; } = 30;
         public int HintPenaltySeconds { get; set; } = 120;
         public bool IsPublished { get; set; }

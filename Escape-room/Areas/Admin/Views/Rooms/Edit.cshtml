@@ -1,0 +1,21 @@
+@model RoomForm
+@{
+    ViewData["Title"] = "Edit room";
+}
+
+<a asp-controller="Quests" asp-action="Edit" asp-route-id="@Model.QuestId" class="d-inline-block mb-2">&larr; Back to quest</a>
+<h1 class="h3 mb-3">@Model.Title</h1>
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="form-narrow">
+    <partial name="_RoomFields" model="Model" />
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-controller="Zones" asp-action="Index" asp-route-roomId="@Model.Id" class="btn btn-outline-secondary">Edit zones</a>
+</form>
+
+<hr class="my-4" />
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex align-items-center gap-3">
+    <div class="form-check mb-0">
+        <input type="checkbox" name="confirm" value="true" id="confirm-delete" class="form-check-input" required />
+        <label for="confirm-delete" class="form-check-label small">Delete this room and all its zones</label>
+    </div>
+    <button type="submit" class="btn btn-outline-danger">Delete room</button>
+</form>

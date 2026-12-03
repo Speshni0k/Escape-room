@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Escape_room.Models
 {
@@ -8,6 +8,6 @@ namespace Escape_room.Models
         public int QuestId { get; set; }
         public Quest Quest { get; set; } = null!;
         [MaxLength(100)] public required string Name { get; set; }
-        [MaxLength(500)] public string? ImageUrl { get; set; }
+        [MaxLength(100)] public string? Image { get; set; }
     }
 }

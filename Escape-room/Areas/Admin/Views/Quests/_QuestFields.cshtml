@@ -1,0 +1,34 @@
+@model QuestForm
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="TimeLimitMinutes" class="form-label"></label>
+        <input asp-for="TimeLimitMinutes" class="form-control" />
+        <span asp-validation-for="TimeLimitMinutes" class="text-danger"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="HintPenaltySeconds" class="form-label"></label>
+        <input asp-for="HintPenaltySeconds" class="form-control" />
+        <span asp-validation-for="HintPenaltySeconds" class="text-danger"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Cover" class="form-label"></label>
+    @if (Model.CurrentCover != null)
+    {
+        <img src="/images/@Model.CurrentCover" alt="Current cover" class="d-block mb-2 rounded thumb" />
+    }
+    <input asp-for="Cover" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+    <span asp-validation-for="Cover" class="text-danger"></span>
+</div>
