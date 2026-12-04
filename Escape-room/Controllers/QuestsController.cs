@@ -29,7 +29,8 @@ namespace Escape_room.Controllers
                 x.Id, x.Title, x.CoverImage, x.TimeLimitMinutes, x.CreatedAt,
                 Author = db.Profiles.Where(p => p.UserId == x.AuthorId).Select(p => p.DisplayName).FirstOrDefault() ?? "player",
                 Rooms = x.Rooms.Count,
-                Escapes = db.Runs.Count(r => r.QuestId == x.Id && r.Status == RunStatus.Won),
+                // The author's own test runs don't count, same as on the leaderboard.
+                Escapes = db.Runs.Count(r => r.QuestId == x.Id && r.Status == RunStatus.Won && r.UserId != x.AuthorId),
                 Rating = db.Ratings.Where(r => r.QuestId == x.Id).Average(r => (double?)r.Stars),
                 RatingCount = db.Ratings.Count(r => r.QuestId == x.Id),
             });

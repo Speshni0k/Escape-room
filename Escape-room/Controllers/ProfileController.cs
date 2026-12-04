@@ -19,14 +19,15 @@ namespace Escape_room.Controllers
                 .Where(q => q.AuthorId == profile.UserId && q.IsPublished && !q.IsHidden)
                 .OrderByDescending(q => q.CreatedAt)
                 .Select(q => new QuestCardViewModel(q.Id, q.Title, q.CoverImage, profile.DisplayName, q.Rooms.Count, q.TimeLimitMinutes,
-                    db.Runs.Count(r => r.QuestId == q.Id && r.Status == RunStatus.Won),
+                    db.Runs.Count(r => r.QuestId == q.Id && r.Status == RunStatus.Won && r.UserId != q.AuthorId),
                     db.Ratings.Where(r => r.QuestId == q.Id).Average(r => (double?)r.Stars),
                     db.Ratings.Count(r => r.QuestId == q.Id)))
                 .ToListAsync();
 
             // Only escapes from quests everyone can see, so drafts and hidden quests don't leak through profiles.
             var wins = await db.Runs.AsNoTracking()
-                .Where(r => r.UserId == profile.UserId && r.Status == RunStatus.Won && r.Quest.IsPublished && !r.Quest.IsHidden)
+                .Where(r => r.UserId == profile.UserId && r.Status == RunStatus.Won && r.Quest.IsPublished && !r.Quest.IsHidden
+                    && r.Quest.AuthorId != profile.UserId) // test runs of their own quests aren't escapes
                 .Select(r => new { r.QuestId, r.Quest.Title, r.StartedAt, r.FinishedAt, r.HintsUsed, r.Quest.HintPenaltySeconds })
                 .ToListAsync();
             var recent = wins.OrderByDescending(w => w.FinishedAt).Take(10)
