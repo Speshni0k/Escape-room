@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
-using Escape_room.Areas.Admin.Models;
 using Escape_room.Data;
 using Escape_room.Security;
 using Escape_room.Services;
@@ -14,7 +13,7 @@ namespace Escape_room.Areas.Admin.Controllers
     // Moderators review reports, hide or delete quests and ban authors who post junk.
     [Area("Admin")]
     [Authorize(Roles = Roles.Admin)]
-    public class ModerationController(ApplicationDbContext db, QuestRemover remover, UserManager<IdentityUser> users) : Controller
+    public class ModerationController(ApplicationDbContext db, IQuestDeletionService questDeletion, UserManager<IdentityUser> users) : Controller
     {
         private const string BanReason = "Author banned.";
 
@@ -26,7 +25,7 @@ namespace Escape_room.Areas.Admin.Controllers
             var rows = await query
                 .OrderByDescending(q => db.Reports.Count(r => r.QuestId == q.Id)).ThenByDescending(q => q.CreatedAt)
                 .Take(200)
-                .Select(q => new ModerationRow(q.Id, q.Title, q.CoverImage,
+                .Select(q => new ModerationRowViewModel(q.Id, q.Title, q.CoverImage,
                     db.Profiles.Where(p => p.UserId == q.AuthorId).Select(p => p.DisplayName).FirstOrDefault() ?? "(no nickname)",
                     q.AuthorId, q.IsPublished, q.IsHidden, q.HiddenReason, q.CreatedAt,
                     db.Reports.Count(r => r.QuestId == q.Id),
@@ -37,7 +36,7 @@ namespace Escape_room.Areas.Admin.Controllers
             var bannedAfter = DateTimeOffset.UtcNow.AddYears(50);
             ViewData["Banned"] = await db.Users.AsNoTracking()
                 .Where(u => u.LockoutEnd != null && u.LockoutEnd > bannedAfter)
-                .Select(u => new BannedUser(u.Id,
+                .Select(u => new BannedUserViewModel(u.Id,
                     db.Profiles.Where(p => p.UserId == u.Id).Select(p => p.DisplayName).FirstOrDefault() ?? "(no nickname)",
                     u.Email, db.Quests.Count(q => q.AuthorId == u.Id)))
                 .ToListAsync();
@@ -69,7 +68,7 @@ namespace Escape_room.Areas.Admin.Controllers
                 return Back("Only banned, non-admin accounts can be deleted here.");
 
             foreach (var questId in await db.Quests.Where(q => q.AuthorId == userId).Select(q => q.Id).ToListAsync())
-                await remover.RemoveAsync(questId);
+                await questDeletion.DeleteQuestAsync(questId);
             await users.DeleteAsync(user);
             return Back("Account and all its quests deleted.");
         }
@@ -107,7 +106,7 @@ namespace Escape_room.Areas.Admin.Controllers
         public async Task<IActionResult> Delete(int id, bool confirm)
         {
             if (!confirm) return Back("Tick the box to confirm deleting.");
-            await remover.RemoveAsync(id);
+            await questDeletion.DeleteQuestAsync(id);
             return Back("Quest deleted.");
         }
 

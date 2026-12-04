@@ -1,4 +1,4 @@
-@model QuestDetailsModel
+@model QuestDetailsViewModel
 @{
     var q = Model.Quest;
     ViewData["Title"] = q.Title;
@@ -51,7 +51,7 @@ else if (!q.IsPublished) { <div class="alert alert-warning">Draft: only you can 
         }
         else if (Model.HasEscaped)
         {
-            <partial name="_RateForm" model="new RateForm(q.Id, null, Model.MyStars)" />
+            <partial name="_RateForm" model="new RateFormViewModel(q.Id, null, Model.MyStars)" />
         }
         else
         {

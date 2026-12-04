@@ -1,4 +1,4 @@
-@model ResultModel
+@model ResultViewModel
 @{
     var won = Model.Run.Status == RunStatus.Won;
     ViewData["Title"] = won ? "You escaped" : "Time's up";
@@ -17,7 +17,7 @@
     @if (TempData["Error"] is string error) { <div class="alert alert-danger d-inline-block">@error</div> }
     @if (Model.CanRate)
     {
-        <partial name="_RateForm" model="new RateForm(Model.Quest.Id, Model.Run.Id, Model.MyStars)" />
+        <partial name="_RateForm" model="new RateFormViewModel(Model.Quest.Id, Model.Run.Id, Model.MyStars)" />
     }
     <div class="d-flex gap-2 justify-content-center mt-3">
         <form asp-controller="Quests" asp-action="Start" asp-route-id="@Model.Quest.Id" method="post">

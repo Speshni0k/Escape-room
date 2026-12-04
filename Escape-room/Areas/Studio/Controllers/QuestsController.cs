@@ -1,4 +1,3 @@
-using Escape_room.Areas.Studio.Models;
 using Escape_room.Data;
 using Escape_room.Models;
 using Escape_room.Security;
@@ -9,12 +8,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Escape_room.Areas.Studio.Controllers
 {
-    public class QuestsController(ApplicationDbContext db, ImageStorage images, QuestRemover remover) : StudioController(db)
+    public class QuestsController(ApplicationDbContext db, IImageStorageService images, IQuestDeletionService questDeletion) : StudioController(db)
     {
         public async Task<IActionResult> Index()
         {
             var quests = await MyQuests.AsNoTracking().OrderByDescending(q => q.CreatedAt)
-                .Select(q => new MyQuestCard(q.Id, q.Title, q.CoverImage, q.Rooms.Count, q.TimeLimitMinutes,
+                .Select(q => new MyQuestCardViewModel(q.Id, q.Title, q.CoverImage, q.Rooms.Count, q.TimeLimitMinutes,
                     q.IsPublished, q.IsHidden, q.HiddenReason,
                     Db.Runs.Count(r => r.QuestId == q.Id && r.Status == RunStatus.Won && r.UserId != q.AuthorId),
                     Db.Ratings.Where(r => r.QuestId == q.Id).Average(r => (double?)r.Stars),
@@ -24,12 +23,12 @@ namespace Escape_room.Areas.Studio.Controllers
             return View(quests);
         }
 
-        public IActionResult Create() => View(new QuestForm());
+        public IActionResult Create() => View(new QuestFormDto());
 
         [HttpPost]
         [EnableRateLimiting(RateLimits.Uploads)]
         [RequestSizeLimit(UploadLimit), RequestFormLimits(MultipartBodyLengthLimit = UploadLimit)]
-        public async Task<IActionResult> Create(QuestForm form)
+        public async Task<IActionResult> Create(QuestFormDto form)
         {
             // A new quest has no rooms yet, so it cannot be published.
             form.IsPublished = false;
@@ -51,7 +50,7 @@ namespace Escape_room.Areas.Studio.Controllers
             var quest = await LoadAsync(id);
             if (quest == null) return NotFound();
             SetLists(quest);
-            return View(new QuestForm
+            return View(new QuestFormDto
             {
                 Id = quest.Id,
                 Title = quest.Title,
@@ -66,7 +65,7 @@ namespace Escape_room.Areas.Studio.Controllers
         [HttpPost]
         [EnableRateLimiting(RateLimits.Uploads)]
         [RequestSizeLimit(UploadLimit), RequestFormLimits(MultipartBodyLengthLimit = UploadLimit)]
-        public async Task<IActionResult> Edit(int id, QuestForm form)
+        public async Task<IActionResult> Edit(int id, QuestFormDto form)
         {
             var quest = await LoadAsync(id);
             if (quest == null) return NotFound();
@@ -103,7 +102,7 @@ namespace Escape_room.Areas.Studio.Controllers
                 TempData["Error"] = "Tick the confirmation box to delete the quest.";
                 return RedirectToAction(nameof(Edit), new { id });
             }
-            await remover.RemoveAsync(id);
+            await questDeletion.DeleteQuestAsync(id);
             return RedirectToAction(nameof(Index));
         }
 
@@ -125,7 +124,7 @@ namespace Escape_room.Areas.Studio.Controllers
             ViewData["Hidden"] = quest.IsHidden ? quest.HiddenReason ?? "Hidden by a moderator." : null;
         }
 
-        private static void Apply(QuestForm form, Quest quest)
+        private static void Apply(QuestFormDto form, Quest quest)
         {
             quest.Description = form.Description?.Trim();
             quest.TimeLimitMinutes = form.TimeLimitMinutes;

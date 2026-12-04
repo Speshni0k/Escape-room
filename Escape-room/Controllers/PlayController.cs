@@ -13,7 +13,7 @@ namespace Escape_room.Controllers
     // checks the clock, lets GameEngine apply the rules, saves and redirects back (post/redirect/get).
     [RequireProfile]
     [Route("play/{runId:int}")]
-    public class PlayController(ApplicationDbContext db) : Controller
+    public class PlayController(ApplicationDbContext db, ILeaderboardService leaderboard) : Controller
     {
         private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -28,11 +28,11 @@ namespace Escape_room.Controllers
             var rooms = allRooms.Select(r => r.Order).ToList();
             var reached = Math.Max(run!.MaxRoomOrder, run.CurrentRoomOrder);
             var hints = GameEngine.Hints(room!);
-            PuzzleView? puzzle = null;
+            PuzzleViewModel? puzzle = null;
             if (TempData["Puzzle"] is int puzzleId && room!.Zones.FirstOrDefault(z => z.Id == puzzleId) is { } pz && GameEngine.IsPuzzle(pz.Type))
-                puzzle = new PuzzleView(pz.Id, pz.Name, pz.Type, pz.Text, ZoneRules.SplitOptions(pz.Options));
+                puzzle = new PuzzleViewModel(pz.Id, pz.Name, pz.Type, pz.Text, ZoneRules.SplitOptions(pz.Options));
 
-            return View(new PlayModel
+            return View(new PlayViewModel
             {
                 Run = run,
                 Quest = run.Quest,
@@ -139,8 +139,8 @@ namespace Escape_room.Controllers
             if (run == null) return NotFound();
             if (run.Status == RunStatus.InProgress) return RedirectToAction(nameof(Index), new { runId });
 
-            var board = await Leaderboard.ForQuestAsync(db, run.Quest);
-            return View(new ResultModel
+            var board = await leaderboard.ForQuestAsync(run.Quest);
+            return View(new ResultViewModel
             {
                 Run = run,
                 Quest = run.Quest,

@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Escape_room.Areas.Studio.Models;
 using Escape_room.Data;
 using Escape_room.Models;
 using Escape_room.Security;
@@ -12,12 +11,12 @@ namespace Escape_room.Areas.Studio.Controllers
 {
     // Zone editor without JavaScript: the scene is an <input type="image">, the first click
     // remembers a corner, the second click creates the rectangle.
-    public class ZonesController(ApplicationDbContext db, ImageStorage images) : StudioController(db)
+    public class ZonesController(ApplicationDbContext db, IImageStorageService images) : StudioController(db)
     {
         [HttpPost]
         [EnableRateLimiting(RateLimits.Uploads)]
         [RequestSizeLimit(UploadLimit), RequestFormLimits(MultipartBodyLengthLimit = UploadLimit)]
-        public async Task<IActionResult> CloseUp(int id, IFormFile? file, [StringLength(RemoteImageFetcher.MaxUrlLength)] string? url)
+        public async Task<IActionResult> CloseUp(int id, IFormFile? file, [StringLength(RemoteImageService.MaxUrlLength)] string? url)
         {
             var zone = await MyZones.FirstOrDefaultAsync(z => z.Id == id);
             if (zone == null) return NotFound();
@@ -101,7 +100,7 @@ namespace Escape_room.Areas.Studio.Controllers
             var zone = await MyZones.Include(z => z.Room).FirstOrDefaultAsync(z => z.Id == id);
             if (zone == null) return NotFound();
             await SetViewDataAsync(zone.Room, zone.Id);
-            return View(new ZoneForm
+            return View(new ZoneFormDto
             {
                 Id = zone.Id,
                 RoomId = zone.RoomId,
@@ -126,7 +125,7 @@ namespace Escape_room.Areas.Studio.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit(int id, ZoneForm form)
+        public async Task<IActionResult> Edit(int id, ZoneFormDto form)
         {
             var zone = await MyZones.Include(z => z.Room).FirstOrDefaultAsync(z => z.Id == id);
             if (zone == null) return NotFound();

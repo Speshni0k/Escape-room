@@ -10,7 +10,7 @@ namespace Escape_room.Areas.Identity.Pages.Account
     public class LoginModel(SignInManager<IdentityUser> signIn) : PageModel
     {
         [BindProperty]
-        public LoginInput Input { get; set; } = new();
+        public LoginDto Input { get; set; } = new();
 
         public string? ReturnUrl { get; private set; }
 

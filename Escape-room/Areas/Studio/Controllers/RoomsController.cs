@@ -1,4 +1,3 @@
-using Escape_room.Areas.Studio.Models;
 using Escape_room.Data;
 using Escape_room.Models;
 using Escape_room.Security;
@@ -9,19 +8,19 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Escape_room.Areas.Studio.Controllers
 {
-    public class RoomsController(ApplicationDbContext db, ImageStorage images) : StudioController(db)
+    public class RoomsController(ApplicationDbContext db, IImageStorageService images) : StudioController(db)
     {
         public async Task<IActionResult> Create(int questId)
         {
             if (!await MyQuests.AnyAsync(q => q.Id == questId)) return NotFound();
             await SetItemsAsync(questId);
-            return View(new RoomForm { QuestId = questId });
+            return View(new RoomFormDto { QuestId = questId });
         }
 
         [HttpPost]
         [EnableRateLimiting(RateLimits.Uploads)]
         [RequestSizeLimit(UploadLimit), RequestFormLimits(MultipartBodyLengthLimit = UploadLimit)]
-        public async Task<IActionResult> Create(int questId, RoomForm form)
+        public async Task<IActionResult> Create(int questId, RoomFormDto form)
         {
             if (!await MyQuests.AnyAsync(q => q.Id == questId)) return NotFound();
             form.QuestId = questId;
@@ -52,7 +51,7 @@ namespace Escape_room.Areas.Studio.Controllers
             var room = await MyRooms.FirstOrDefaultAsync(r => r.Id == id);
             if (room == null) return NotFound();
             await SetItemsAsync(room.QuestId);
-            return View(new RoomForm
+            return View(new RoomFormDto
             {
                 Id = room.Id,
                 QuestId = room.QuestId,
@@ -70,7 +69,7 @@ namespace Escape_room.Areas.Studio.Controllers
         [HttpPost]
         [EnableRateLimiting(RateLimits.Uploads)]
         [RequestSizeLimit(UploadLimit), RequestFormLimits(MultipartBodyLengthLimit = UploadLimit)]
-        public async Task<IActionResult> Edit(int id, RoomForm form)
+        public async Task<IActionResult> Edit(int id, RoomFormDto form)
         {
             var room = await MyRooms.FirstOrDefaultAsync(r => r.Id == id);
             if (room == null) return NotFound();
@@ -138,7 +137,7 @@ namespace Escape_room.Areas.Studio.Controllers
             return RedirectToAction("Edit", "Quests", new { id = room.QuestId });
         }
 
-        private async Task ValidateItemAsync(int questId, RoomForm form)
+        private async Task ValidateItemAsync(int questId, RoomFormDto form)
         {
             if (form.MechanismGivesItemId is int itemId && !await Db.Items.AnyAsync(i => i.Id == itemId && i.QuestId == questId))
                 ModelState.AddModelError(nameof(form.MechanismGivesItemId), "Unknown item.");
@@ -147,7 +146,7 @@ namespace Escape_room.Areas.Studio.Controllers
         private async Task SetItemsAsync(int questId) =>
             ViewData["Items"] = await Db.Items.AsNoTracking().Where(i => i.QuestId == questId).OrderBy(i => i.Name).ToListAsync();
 
-        private static void Apply(RoomForm form, Room room)
+        private static void Apply(RoomFormDto form, Room room)
         {
             room.Story = form.Story?.Trim();
             room.Hint1 = form.Hint1?.Trim();

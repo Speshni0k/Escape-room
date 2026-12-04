@@ -12,14 +12,14 @@ namespace Escape_room.Areas.Identity.Pages.Account
     public class ResetPasswordModel(UserManager<IdentityUser> users, SignInManager<IdentityUser> signIn) : PageModel
     {
         [BindProperty]
-        public ResetPasswordInput Input { get; set; } = new();
+        public ResetPasswordDto Input { get; set; } = new();
 
         public bool LinkBroken { get; private set; }
 
         public IActionResult OnGet(string? userId, string? code)
         {
             if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(code)) LinkBroken = true;
-            else Input = new ResetPasswordInput { UserId = userId, Code = code };
+            else Input = new ResetPasswordDto { UserId = userId, Code = code };
             return Page();
         }
 

@@ -12,7 +12,7 @@ namespace Escape_room.Areas.Identity.Pages.Account.Manage
     public class NicknameModel(ApplicationDbContext db) : PageModel
     {
         [BindProperty]
-        public ProfileForm Input { get; set; } = new();
+        public ProfileFormDto Input { get; set; } = new();
 
         public bool IsFirstTime { get; private set; }
 
@@ -22,7 +22,7 @@ namespace Escape_room.Areas.Identity.Pages.Account.Manage
         {
             var profile = await db.Profiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == UserId);
             IsFirstTime = profile == null;
-            Input = new ProfileForm { DisplayName = profile?.DisplayName ?? "", ReturnUrl = returnUrl };
+            Input = new ProfileFormDto { DisplayName = profile?.DisplayName ?? "", ReturnUrl = returnUrl };
         }
 
         public async Task<IActionResult> OnPostAsync()

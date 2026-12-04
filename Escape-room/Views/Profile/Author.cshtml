@@ -1,4 +1,4 @@
-@model ProfilePageModel
+@model ProfilePageViewModel
 @{
     ViewData["Title"] = Model.Name;
     string Fmt(TimeSpan t) => $"{(int)t.TotalMinutes}:{t.Seconds:00}";

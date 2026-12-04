@@ -1,4 +1,3 @@
-using Escape_room.Areas.Studio.Models;
 using Escape_room.Data;
 using Escape_room.Models;
 using Escape_room.Security;
@@ -9,12 +8,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Escape_room.Areas.Studio.Controllers
 {
-    public class ItemsController(ApplicationDbContext db, ImageStorage images) : StudioController(db)
+    public class ItemsController(ApplicationDbContext db, IImageStorageService images) : StudioController(db)
     {
         [HttpPost]
         [EnableRateLimiting(RateLimits.Uploads)]
         [RequestSizeLimit(UploadLimit), RequestFormLimits(MultipartBodyLengthLimit = UploadLimit)]
-        public async Task<IActionResult> Create(int questId, ItemForm form)
+        public async Task<IActionResult> Create(int questId, ItemFormDto form)
         {
             if (!await MyQuests.AnyAsync(q => q.Id == questId)) return NotFound();
             if (!ModelState.IsValid) return BackWithError(questId, "Item name is required (up to 100 characters), description up to 1000.");
@@ -33,13 +32,13 @@ namespace Escape_room.Areas.Studio.Controllers
         {
             var item = await MyItems.FirstOrDefaultAsync(i => i.Id == id);
             if (item == null) return NotFound();
-            return View(new ItemForm { Id = item.Id, QuestId = item.QuestId, Name = item.Name, Description = item.Description, CurrentImage = item.Image });
+            return View(new ItemFormDto { Id = item.Id, QuestId = item.QuestId, Name = item.Name, Description = item.Description, CurrentImage = item.Image });
         }
 
         [HttpPost]
         [EnableRateLimiting(RateLimits.Uploads)]
         [RequestSizeLimit(UploadLimit), RequestFormLimits(MultipartBodyLengthLimit = UploadLimit)]
-        public async Task<IActionResult> Edit(int id, ItemForm form)
+        public async Task<IActionResult> Edit(int id, ItemFormDto form)
         {
             var item = await MyItems.FirstOrDefaultAsync(i => i.Id == id);
             if (item == null) return NotFound();
@@ -73,7 +72,7 @@ namespace Escape_room.Areas.Studio.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddRecipe(int questId, RecipeForm form)
+        public async Task<IActionResult> AddRecipe(int questId, RecipeFormDto form)
         {
             if (!await MyQuests.AnyAsync(q => q.Id == questId)) return NotFound();
 

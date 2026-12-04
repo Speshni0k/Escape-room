@@ -14,7 +14,7 @@ namespace Escape_room.Areas.Identity.Pages.Account
     public class ForgotPasswordModel(UserManager<IdentityUser> users, IEmailSender email) : PageModel
     {
         [BindProperty]
-        public ForgotPasswordInput Input { get; set; } = new();
+        public ForgotPasswordDto Input { get; set; } = new();
 
         public void OnGet() { }
 

@@ -29,11 +29,11 @@ namespace Escape_room.Areas.Studio.Controllers
         // Returns (null, null) when neither was given, so the old picture stays.
         protected async Task<(string? Name, string? Error)> SaveImageAsync(IFormFile? file, string? url)
         {
-            var images = HttpContext.RequestServices.GetRequiredService<ImageStorage>();
+            var images = HttpContext.RequestServices.GetRequiredService<IImageStorageService>();
             if (file != null) return await images.SaveAsync(file);
             if (string.IsNullOrWhiteSpace(url)) return (null, null);
 
-            var fetcher = HttpContext.RequestServices.GetRequiredService<RemoteImageFetcher>();
+            var fetcher = HttpContext.RequestServices.GetRequiredService<IRemoteImageService>();
             var (bytes, error) = await fetcher.FetchAsync(url, HttpContext.RequestAborted);
             return bytes == null ? (null, error) : await images.SaveAsync(bytes);
         }

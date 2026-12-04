@@ -1,4 +1,4 @@
-@model List<ModerationRow>
+@model List<ModerationRowViewModel>
 @{
     ViewData["Title"] = "Moderation";
     var all = (bool)ViewData["All"]!;
@@ -14,7 +14,7 @@
 
 @if (TempData["Saved"] is string saved) { <div class="alert alert-success">@saved</div> }
 
-@if (ViewData["Banned"] is List<BannedUser> { Count: > 0 } banned)
+@if (ViewData["Banned"] is List<BannedUserViewModel> { Count: > 0 } banned)
 {
     <h2 class="h5">Banned players</h2>
     <div class="item-grid mb-4">

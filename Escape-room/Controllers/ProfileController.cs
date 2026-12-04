@@ -18,7 +18,7 @@ namespace Escape_room.Controllers
             var quests = await db.Quests.AsNoTracking()
                 .Where(q => q.AuthorId == profile.UserId && q.IsPublished && !q.IsHidden)
                 .OrderByDescending(q => q.CreatedAt)
-                .Select(q => new QuestCard(q.Id, q.Title, q.CoverImage, profile.DisplayName, q.Rooms.Count, q.TimeLimitMinutes,
+                .Select(q => new QuestCardViewModel(q.Id, q.Title, q.CoverImage, profile.DisplayName, q.Rooms.Count, q.TimeLimitMinutes,
                     db.Runs.Count(r => r.QuestId == q.Id && r.Status == RunStatus.Won),
                     db.Ratings.Where(r => r.QuestId == q.Id).Average(r => (double?)r.Stars),
                     db.Ratings.Count(r => r.QuestId == q.Id)))
@@ -30,11 +30,11 @@ namespace Escape_room.Controllers
                 .Select(r => new { r.QuestId, r.Quest.Title, r.StartedAt, r.FinishedAt, r.HintsUsed, r.Quest.HintPenaltySeconds })
                 .ToListAsync();
             var recent = wins.OrderByDescending(w => w.FinishedAt).Take(10)
-                .Select(w => new EscapeRow(w.QuestId, w.Title,
+                .Select(w => new EscapeRowViewModel(w.QuestId, w.Title,
                     w.FinishedAt!.Value - w.StartedAt + TimeSpan.FromSeconds(w.HintsUsed * w.HintPenaltySeconds), w.FinishedAt.Value))
                 .ToList();
 
-            return View(new ProfilePageModel
+            return View(new ProfilePageViewModel
             {
                 Name = profile.DisplayName,
                 Quests = quests,

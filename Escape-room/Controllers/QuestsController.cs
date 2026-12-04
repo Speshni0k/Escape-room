@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Escape_room.Controllers
 {
-    public class QuestsController(ApplicationDbContext db) : Controller
+    public class QuestsController(ApplicationDbContext db, ILeaderboardService leaderboard) : Controller
     {
         private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -41,7 +41,7 @@ namespace Escape_room.Controllers
             };
 
             var cards = await rows.Take(60)
-                .Select(r => new QuestCard(r.Id, r.Title, r.CoverImage, r.Author, r.Rooms, r.TimeLimitMinutes, r.Escapes, r.Rating, r.RatingCount))
+                .Select(r => new QuestCardViewModel(r.Id, r.Title, r.CoverImage, r.Author, r.Rooms, r.TimeLimitMinutes, r.Escapes, r.Rating, r.RatingCount))
                 .ToListAsync();
             ViewData["Search"] = term;
             ViewData["Sort"] = sort is "top" or "popular" ? sort : "new";
@@ -79,12 +79,12 @@ namespace Escape_room.Controllers
                 .Where(r => r.QuestId == id && r.UserId == UserId && r.Status == RunStatus.InProgress)
                 .Select(r => (int?)r.Id).FirstOrDefaultAsync();
 
-            return View(new QuestDetailsModel
+            return View(new QuestDetailsViewModel
             {
                 Quest = quest,
                 Author = await db.Profiles.Where(p => p.UserId == quest.AuthorId).Select(p => p.DisplayName).FirstOrDefaultAsync() ?? "player",
                 Rooms = await db.Rooms.CountAsync(r => r.QuestId == id),
-                Leaderboard = (await Leaderboard.ForQuestAsync(db, quest)).Take(10).ToList(),
+                Leaderboard = (await leaderboard.ForQuestAsync(quest)).Take(10).ToList(),
                 ActiveRunId = active,
                 IsAuthor = quest.AuthorId == UserId,
                 AlreadyReported = await db.Reports.AnyAsync(r => r.QuestId == id && r.ReporterId == UserId),

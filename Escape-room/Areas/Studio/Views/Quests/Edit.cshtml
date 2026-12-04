@@ -1,11 +1,11 @@
-@model QuestForm
+@model QuestFormDto
 @{
     ViewData["Title"] = "Edit quest";
     var rooms = (List<Room>)ViewData["Rooms"]!;
     var items = (List<Item>)ViewData["Items"]!;
     var recipes = (List<ItemRecipe>)ViewData["Recipes"]!;
     var hidden = ViewData["Hidden"] as string;
-    var publishErrors = ViewData.ModelState.TryGetValue(nameof(QuestForm.IsPublished), out var entry)
+    var publishErrors = ViewData.ModelState.TryGetValue(nameof(QuestFormDto.IsPublished), out var entry)
         ? entry.Errors.Select(e => e.ErrorMessage).ToList() : new List<string>();
 }
 

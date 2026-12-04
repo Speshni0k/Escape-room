@@ -12,14 +12,32 @@ Escape-room/
     Studio/      quest editor: quests, rooms, zones, items, combinations
   Controllers/   catalog, quest page, game (PlayController), author pages, images
   Data/          DbContext, admin seeding, unused-image cleanup
+  DTOs/          data coming in from forms, by area: Account/, Profile/, Studio/   (XxxDto)
+  Filters/       MVC filters, e.g. [RequireProfile] (nickname required)
+  Game/          game rules with no web or database code: GameEngine, QuestValidator, ZoneRules, SceneGeometry
+  Middleware/    request pipeline pieces, e.g. SecurityHeadersMiddleware
   Migrations/    EF Core migrations
-  Models/        entities and view models, one type per file
-  Security/      lockout, profile check, network guard for picture links
-  Services/      game rules (GameEngine), validation, image storage, email
+  Models/        database entities only (Quest, Room, Zone, Item, Run...)
+  Security/      lockout, roles, quest visibility, network guard for picture links, rate limit names
+  Services/      injected services, each as IXxxService + XxxService (images, picture links, quest deletion, leaderboard, email)
+  ViewModels/    data a page shows, by area: Admin/, Play/, Profile/, Quests/, Shared/, Studio/   (XxxViewModel)
   Views/         Razor views
   wwwroot/       CSS, placeholder images, Bootstrap CSS
+  GlobalUsings.cs  namespaces shared by every file
 Escape-room.Tests/  xUnit tests for the game rules, geometry, validation and security helpers
 ```
+
+### Naming
+
+| Kind | Folder | Name |
+|---|---|---|
+| Form data coming in | `DTOs/<Area>/` | `QuestFormDto`, `LoginDto` |
+| Data a page shows | `ViewModels/<Area>/` | `PlayViewModel`, `QuestCardViewModel` |
+| Injected service | `Services/` | `IImageStorageService` + `ImageStorageService` |
+| Middleware | `Middleware/` | `SecurityHeadersMiddleware` |
+| Database table | `Models/` | `Quest`, `Room` (no suffix) |
+
+Controllers never take a database entity from a form, only a DTO, so a player can't set fields like `AuthorId` or `IsHidden` by editing the form.
 
 ## Playing without JavaScript
 
@@ -36,7 +54,7 @@ Escape-room.Tests/  xUnit tests for the game rules, geometry, validation and sec
 3. `GameEngine.Click` applies the rules and returns an outcome (text, success or failure, maybe "room completed").
 4. The run is saved and the browser is redirected to the game page, which shows the outcome.
 
-All game rules live in `Services/GameEngine.cs` and have no web or database code, so they're easy to test.
+All game rules live in `Game/GameEngine.cs` and have no web or database code, so they're easy to test.
 
 ## Images
 

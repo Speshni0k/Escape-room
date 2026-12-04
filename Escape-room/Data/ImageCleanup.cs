@@ -22,7 +22,7 @@ namespace Escape_room.Data
                     && !db.Items.Any(it => it.Image == i.Name))
                 .ExecuteDeleteAsync();
             if (removed > 0)
-                scope.ServiceProvider.GetRequiredService<ILogger<ImageStorage>>().LogInformation("Removed {Count} unused images.", removed);
+                scope.ServiceProvider.GetRequiredService<ILogger<ImageStorageService>>().LogInformation("Removed {Count} unused images.", removed);
         }
     }
 }

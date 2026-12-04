@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Escape_room.Data;
+using Escape_room.Middleware;
 using Escape_room.Security;
 using Escape_room.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -27,8 +28,8 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // With SMTP set up, new accounts must confirm their email (Identity only sends password resets to
 // confirmed addresses). Without it the site still works, just without confirmation or password reset.
-var emailEnabled = SmtpEmailSender.IsConfigured(builder.Configuration);
-if (emailEnabled) builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
+var emailEnabled = SmtpEmailService.IsConfigured(builder.Configuration);
+if (emailEnabled) builder.Services.AddTransient<IEmailSender, SmtpEmailService>();
 
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     {
@@ -86,10 +87,11 @@ builder.Services.AddRateLimiter(o =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(10) }));
 });
 
-builder.Services.AddScoped<QuestRemover>();
-builder.Services.AddScoped<ImageStorage>();
-builder.Services.AddScoped<RemoteImageFetcher>();
-builder.Services.AddHttpClient(RemoteImageFetcher.ClientName, c =>
+builder.Services.AddScoped<IQuestDeletionService, QuestDeletionService>();
+builder.Services.AddScoped<IImageStorageService, ImageStorageService>();
+builder.Services.AddScoped<IRemoteImageService, RemoteImageService>();
+builder.Services.AddScoped<ILeaderboardService, LeaderboardService>();
+builder.Services.AddHttpClient(RemoteImageService.ClientName, c =>
     {
         c.Timeout = TimeSpan.FromSeconds(10);
         c.DefaultRequestHeaders.UserAgent.ParseAdd("EscapeRoom-ImageFetcher/1.0");
@@ -100,7 +102,7 @@ builder.Services.AddHttpClient(RemoteImageFetcher.ClientName, c =>
         MaxAutomaticRedirections = 3,
         UseCookies = false,
         UseProxy = false,
-        ConnectCallback = RemoteImageFetcher.ConnectToPublicAddressAsync,
+        ConnectCallback = RemoteImageService.ConnectToPublicAddressAsync,
     });
 builder.Services.AddHealthChecks();
 
@@ -135,19 +137,7 @@ else
     app.UseHsts();
 }
 
-app.Use(async (ctx, next) =>
-{
-    var h = ctx.Response.Headers;
-    // The site uses no JavaScript, so scripts are blocked entirely.
-    h.ContentSecurityPolicy = "default-src 'self'; script-src 'none'; style-src 'self'; style-src-attr 'unsafe-inline'; " +
-                              "img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
-    h.XContentTypeOptions = "nosniff";
-    h.XFrameOptions = "DENY";
-    h["Referrer-Policy"] = "no-referrer";
-    h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()";
-    h["Cross-Origin-Opener-Policy"] = "same-origin";
-    await next();
-});
+app.UseMiddleware<SecurityHeadersMiddleware>();
 
 // Behind a hosting proxy, HTTPS is enforced by the proxy itself.
 if (!behindProxy) app.UseHttpsRedirection();

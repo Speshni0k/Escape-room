@@ -13,7 +13,7 @@ namespace Escape_room.Areas.Identity.Pages.Account.Manage
         private const string Issuer = "Escape Room";
 
         [BindProperty]
-        public EnableAuthenticatorInput Input { get; set; } = new();
+        public EnableAuthenticatorDto Input { get; set; } = new();
 
         public string SharedKey { get; private set; } = "";
         public string QrCodeDataUri { get; private set; } = "";
