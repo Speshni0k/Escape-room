@@ -16,7 +16,10 @@ else if (!q.IsPublished) { <div class="alert alert-warning">Draft: only you can 
     <div class="col-lg-7">
         @if (q.CoverImage != null) { <img src="/images/@q.CoverImage" alt="" class="detail-cover mb-3" /> }
         <h1 class="h2 brand-serif">@q.Title</h1>
-        <p class="text-secondary">by <a asp-controller="Profile" asp-action="Author" asp-route-name="@Model.Author">@Model.Author</a></p>
+        <p class="text-secondary">
+            by <a asp-controller="Profile" asp-action="Author" asp-route-name="@Model.Author">@Model.Author</a>
+            · created <time datetime="@q.CreatedAt.ToString("yyyy-MM-ddTHH:mmZ", System.Globalization.CultureInfo.InvariantCulture)">@q.CreatedAt.ToString("d MMMM yyyy, HH:mm", System.Globalization.CultureInfo.InvariantCulture) UTC</time>
+        </p>
         @if (!string.IsNullOrWhiteSpace(q.Description)) { <p class="story">@q.Description</p> }
         <p class="text-secondary">
             @Model.Rooms rooms · @q.TimeLimitMinutes minutes · each hint adds @(q.HintPenaltySeconds / 60.0) min

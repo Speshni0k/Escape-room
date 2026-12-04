@@ -7,7 +7,6 @@ The site runs on [Render](https://render.com) (free plan, Frankfurt), built from
 | File | Why it's needed |
 |---|---|
 | `Dockerfile` | Builds and runs the site. Listens on port 8080 and sets `Proxy__Trusted=true` |
-| `.dockerignore` | Keeps `bin`, `obj`, tests and `secrets.json` out of the build |
 | `render.yaml` | Render Blueprint: region, health check `/health`, auto-deploy, SMTP host and port, and the list of secret variables |
 
 ## First deploy
