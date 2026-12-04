@@ -106,6 +106,13 @@ builder.Services.AddHttpClient(RemoteImageService.ClientName, c =>
     });
 builder.Services.AddHealthChecks();
 
+// Browsers remember for a year to open the site over HTTPS only.
+builder.Services.AddHsts(o =>
+{
+    o.MaxAge = TimeSpan.FromDays(365);
+    o.IncludeSubDomains = true;
+});
+
 // Cookie encryption keys live in the database, so restarts and redeploys don't log players out.
 builder.Services.AddDataProtection().PersistKeysToDbContext<ApplicationDbContext>().SetApplicationName("EscapeRoom");
 
