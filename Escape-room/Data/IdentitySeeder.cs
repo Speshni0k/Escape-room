@@ -23,7 +23,8 @@ namespace Escape_room.Data
             var user = await users.FindByEmailAsync(email);
             if (user == null)
             {
-                logger.LogWarning("Admin account {Email} is not registered yet. Register it, then restart the site.", email);
+                // The address itself isn't logged: logs shouldn't hold personal data.
+                logger.LogWarning("The Admin:Email account is not registered yet. Register it, then restart the site.");
                 return;
             }
 
