@@ -24,7 +24,7 @@ namespace Escape_room.Areas.Studio.Models
         [Display(Name = "Cover image")]
         public IFormFile? Cover { get; set; }
 
-        [MaxLength(2000), Display(Name = "…or a link to a picture")]
+        [MaxLength(2000), Display(Name = "Link to a picture")]
         public string? CoverUrl { get; set; }
 
         public string? CurrentCover { get; set; }

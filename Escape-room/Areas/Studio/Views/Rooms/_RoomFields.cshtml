@@ -45,14 +45,27 @@
     </div>
 </fieldset>
 <div class="mb-3">
-    <label asp-for="Image" class="form-label"></label>
-    @if (Model.CurrentImage != null)
-    {
-        <img src="/images/@Model.CurrentImage" alt="Current scene" class="d-block mb-2 rounded thumb" />
-    }
-    <input asp-for="Image" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
-    <input asp-for="ImageUrl" type="url" class="form-control mt-2" placeholder="https://example.com/room.jpg" aria-label="Link to the scene picture" />
-    <span asp-validation-for="ImageUrl" class="text-danger"></span>
-    <div class="form-text">JPEG, PNG or WebP up to 5 MB. Shown at 960×540, so 16:9 images fit best.</div>
+    <fieldset class="picture-choice">
+        <legend class="form-label">Scene picture (16:9)</legend>
+        @if (Model.CurrentImage != null)
+        {
+            <img src="/images/@Model.CurrentImage" alt="Current scene" class="d-block mb-2 rounded thumb" />
+        }
+        <div class="picture-choice-row">
+            <div>
+                <label asp-for="Image" class="form-label small text-secondary">Upload a file</label>
+                <input asp-for="Image" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+            </div>
+            <span class="picture-choice-or">or</span>
+            <div>
+                <label asp-for="ImageUrl" class="form-label small text-secondary">paste a link to a picture</label>
+                <input asp-for="ImageUrl" type="url" class="form-control" placeholder="https://example.com/room.jpg" />
+            </div>
+        </div>
+        <div class="form-text">JPEG, PNG or WebP up to 5 MB. Shown at 960×540, so 16:9 images fit best. A link is downloaded once and stored on the site.</div>
+        <span asp-validation-for="Image" class="text-danger"></span>
+        <span asp-validation-for="ImageUrl" class="text-danger"></span>
+    </fieldset>
+</div>
     <span asp-validation-for="Image" class="text-danger"></span>
 </div>

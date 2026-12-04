@@ -101,17 +101,30 @@
             }
         </div>
         <form asp-controller="Items" asp-action="Create" asp-route-questId="@Model.Id" method="post" enctype="multipart/form-data" class="mb-4">
-            <div class="d-flex gap-2 mb-2">
-                <input name="Name" class="form-control" placeholder="Rusty key" maxlength="100" required aria-label="Item name" />
-                <input name="Image" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" aria-label="Item image" />
+            <h3 class="h6">Add an item</h3>
+            <div class="mb-2">
+                <label for="new-item-name" class="form-label">Name</label>
+                <input id="new-item-name" name="Name" class="form-control" placeholder="Rusty key" maxlength="100" required />
             </div>
-            <div class="d-flex gap-2 mb-2">
-                <input name="ImageUrl" type="url" class="form-control" placeholder="…or a link to its picture (https://)" maxlength="2000" aria-label="Link to the item picture" />
+            <fieldset class="picture-choice mb-2">
+                <legend class="form-label">Picture <span class="text-secondary small">(optional)</span></legend>
+                <div class="picture-choice-row">
+                    <div>
+                        <label for="new-item-file" class="form-label small text-secondary">Upload a file</label>
+                        <input id="new-item-file" name="Image" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+                    </div>
+                    <span class="picture-choice-or">or</span>
+                    <div>
+                        <label for="new-item-url" class="form-label small text-secondary">paste a link to a picture</label>
+                        <input id="new-item-url" name="ImageUrl" type="url" class="form-control" placeholder="https://example.com/key.png" maxlength="2000" />
+                    </div>
+                </div>
+            </fieldset>
+            <div class="mb-2">
+                <label for="new-item-desc" class="form-label">Description <span class="text-secondary small">(optional, shown when a player examines it)</span></label>
+                <input id="new-item-desc" name="Description" class="form-control" placeholder="Its teeth are bent, as if forced into the wrong lock." maxlength="1000" />
             </div>
-            <div class="d-flex gap-2">
-                <input name="Description" class="form-control" placeholder="What players see when they examine it (optional)" maxlength="1000" aria-label="Item description" />
-                <button type="submit" class="btn btn-outline-primary">Add</button>
-            </div>
+            <button type="submit" class="btn btn-outline-primary">Add item</button>
         </form>
 
         <h2 class="h5">Combinations</h2>

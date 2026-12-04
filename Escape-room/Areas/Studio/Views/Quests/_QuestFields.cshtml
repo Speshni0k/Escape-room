@@ -24,14 +24,28 @@
     </div>
 </div>
 <div class="mb-3">
-    <label asp-for="Cover" class="form-label"></label>
-    @if (Model.CurrentCover != null)
-    {
-        <img src="/images/@Model.CurrentCover" alt="Current cover" class="d-block mb-2 rounded thumb" />
-    }
-    <input asp-for="Cover" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
-    <input asp-for="CoverUrl" type="url" class="form-control mt-2" placeholder="https://example.com/cover.jpg" aria-label="Link to a cover picture" />
-    <div class="form-text">…or paste a link to a picture (https://). The site downloads and stores its own copy.</div>
+    <fieldset class="picture-choice">
+        <legend class="form-label">Cover picture</legend>
+        @if (Model.CurrentCover != null)
+        {
+            <img src="/images/@Model.CurrentCover" alt="Current cover" class="d-block mb-2 rounded thumb" />
+        }
+        <div class="picture-choice-row">
+            <div>
+                <label asp-for="Cover" class="form-label small text-secondary">Upload a file</label>
+                <input asp-for="Cover" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+            </div>
+            <span class="picture-choice-or">or</span>
+            <div>
+                <label asp-for="CoverUrl" class="form-label small text-secondary">paste a link to a picture</label>
+                <input asp-for="CoverUrl" type="url" class="form-control" placeholder="https://example.com/cover.jpg" />
+            </div>
+        </div>
+        <div class="form-text">A link is downloaded once and stored on the site.</div>
+        <span asp-validation-for="Cover" class="text-danger"></span>
+        <span asp-validation-for="CoverUrl" class="text-danger"></span>
+    </fieldset>
+</div>
     <span asp-validation-for="CoverUrl" class="text-danger"></span>
     <span asp-validation-for="Cover" class="text-danger"></span>
 </div>

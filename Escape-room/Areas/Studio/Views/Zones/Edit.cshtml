@@ -146,10 +146,19 @@
                     <button type="submit" class="btn btn-sm btn-outline-danger">Remove picture</button>
                 </form>
             }
-            <form asp-action="CloseUp" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="d-flex gap-2">
-                <input type="file" name="file" accept="image/jpeg,image/png,image/webp" class="form-control" aria-label="Close-up picture" />
-                <input type="url" name="url" class="form-control" placeholder="…or https://" maxlength="2000" aria-label="Link to a close-up picture" />
-                <button type="submit" class="btn btn-outline-primary">Upload</button>
+            <form asp-action="CloseUp" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+                <div class="picture-choice-row mb-2">
+                    <div>
+                        <label for="closeup-file" class="form-label small text-secondary">Upload a file</label>
+                        <input id="closeup-file" type="file" name="file" accept="image/jpeg,image/png,image/webp" class="form-control" />
+                    </div>
+                    <span class="picture-choice-or">or</span>
+                    <div>
+                        <label for="closeup-url" class="form-label small text-secondary">paste a link to a picture</label>
+                        <input id="closeup-url" type="url" name="url" class="form-control" placeholder="https://example.com/letter.jpg" maxlength="2000" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-outline-primary">Save close-up</button>
             </form>
         </section>
     </div>

@@ -15,7 +15,7 @@ namespace Escape_room.Areas.Studio.Models
 
         public IFormFile? Image { get; set; }
 
-        [MaxLength(2000), Display(Name = "…or a link to a picture")]
+        [MaxLength(2000), Display(Name = "Link to a picture")]
         public string? ImageUrl { get; set; }
 
         public string? CurrentImage { get; set; }
