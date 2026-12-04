@@ -17,7 +17,7 @@
 @if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
 
 <div class="row g-4">
-    <div class="col-lg-6">
+    <div class="col-lg-7">
         <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
             <partial name="_QuestFields" model="Model" />
             <div class="form-check mb-1">
@@ -35,9 +35,8 @@
                 <a class="btn btn-outline-secondary" asp-area="" asp-controller="Quests" asp-action="Details" asp-route-id="@Model.Id">Test play</a>
             </div>
         </form>
-    </div>
 
-    <div class="col-lg-6">
+        <hr class="my-4" />
         <div class="d-flex align-items-center mb-2">
             <h2 class="h5 mb-0">Rooms</h2>
             <a class="btn btn-sm btn-outline-primary ms-auto" asp-controller="Rooms" asp-action="Create" asp-route-questId="@Model.Id">Add room</a>
@@ -77,8 +76,10 @@
                 </article>
             }
         </div>
+    </div>
 
-        <h2 class="h5">Items</h2>
+    <div class="col-lg-5">
+        <h2 class="h5 mt-0">Items</h2>
         <p class="text-secondary small">Things players pick up, use on zones or combine with each other.</p>
         <div class="item-grid mb-3">
             @foreach (var i in items)
@@ -153,13 +154,24 @@
         </div>
         @if (items.Count >= 3)
         {
-            <form asp-controller="Items" asp-action="AddRecipe" asp-route-questId="@Model.Id" method="post" class="d-flex gap-2 align-items-center">
-                <select name="ItemAId" class="form-select" aria-label="First item">@foreach (var i in items) { <option value="@i.Id">@i.Name</option> }</select>
-                <span>+</span>
-                <select name="ItemBId" class="form-select" aria-label="Second item">@foreach (var i in items) { <option value="@i.Id">@i.Name</option> }</select>
-                <span>&rarr;</span>
-                <select name="ResultItemId" class="form-select" aria-label="Result">@foreach (var i in items) { <option value="@i.Id">@i.Name</option> }</select>
-                <button type="submit" class="btn btn-outline-primary">Add</button>
+            <form asp-controller="Items" asp-action="AddRecipe" asp-route-questId="@Model.Id" method="post" class="recipe-form">
+                <h3 class="h6">Add a combination</h3>
+                <div class="recipe-form-row">
+                    <div>
+                        <label for="recipe-a" class="form-label small text-secondary">First item</label>
+                        <select id="recipe-a" name="ItemAId" class="form-select">@foreach (var i in items) { <option value="@i.Id">@i.Name</option> }</select>
+                    </div>
+                    <span class="recipe-sign" aria-hidden="true">+</span>
+                    <div>
+                        <label for="recipe-b" class="form-label small text-secondary">Second item</label>
+                        <select id="recipe-b" name="ItemBId" class="form-select">@foreach (var i in items) { <option value="@i.Id">@i.Name</option> }</select>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <label for="recipe-result" class="form-label small text-secondary">Together they become</label>
+                    <select id="recipe-result" name="ResultItemId" class="form-select">@foreach (var i in items) { <option value="@i.Id">@i.Name</option> }</select>
+                </div>
+                <button type="submit" class="btn btn-outline-primary mt-2">Add combination</button>
             </form>
         }
         else
@@ -169,11 +181,13 @@
     </div>
 </div>
 
-<hr class="my-4" />
-<form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex align-items-center gap-3">
-    <div class="form-check mb-0">
-        <input type="checkbox" name="confirm" value="true" id="confirm-delete" class="form-check-input" required />
-        <label for="confirm-delete" class="form-check-label small">Delete all rooms, zones, items and player runs of this quest</label>
-    </div>
-    <button type="submit" class="btn btn-outline-danger">Delete quest</button>
-</form>
+<section class="danger-zone mt-5">
+    <h2 class="h6 text-danger">Delete this quest</h2>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="danger-zone-form">
+        <div class="form-check mb-0">
+            <input type="checkbox" name="confirm" value="true" id="confirm-delete" class="form-check-input" required />
+            <label for="confirm-delete" class="form-check-label small">Yes, delete all rooms, zones, items and player runs of this quest. This can't be undone.</label>
+        </div>
+        <button type="submit" class="btn btn-outline-danger">Delete quest</button>
+    </form>
+</section>

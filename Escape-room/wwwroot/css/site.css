@@ -239,3 +239,12 @@ input.scene-img { cursor: crosshair; }
     .picture-choice-row { grid-template-columns: 1fr; gap: 6px; }
     .picture-choice-or { padding: 0; }
 }
+
+/* Quest editor: combination form that fits the narrow right column. */
+.recipe-form-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: end; }
+.recipe-form-row .recipe-sign { padding-bottom: 8px; }
+
+/* Quest editor: delete block, separated by a line and wrapping on narrow screens. */
+.danger-zone { border-top: 1px solid var(--er-border); padding-top: 1rem; }
+.danger-zone-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.danger-zone-form .form-check { flex: 0 1 auto; }
