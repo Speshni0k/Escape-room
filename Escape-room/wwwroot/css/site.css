@@ -248,3 +248,8 @@ input.scene-img { cursor: crosshair; }
 .danger-zone { border-top: 1px solid var(--er-border); padding-top: 1rem; }
 .danger-zone-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .danger-zone-form .form-check { flex: 0 1 auto; }
+
+/* Privacy and other text pages: a comfortable reading width. */
+.legal { max-width: 760px; }
+.legal h2 { font-size: 1.15rem; margin-top: 1.75rem; }
+.legal li { margin-bottom: 0.35rem; }

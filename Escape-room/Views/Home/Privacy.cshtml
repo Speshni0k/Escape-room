@@ -1,6 +1,80 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Privacy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<article class="legal">
+    <h1 class="h2 brand-serif">Privacy</h1>
+    <p class="text-secondary">Last updated: 4 December 2026</p>
+
+    <p>
+        Escape Room is a small hobby site where players build escape-room quests and play each other's.
+        We collect only what the site needs to work, we don't sell or share your data for advertising,
+        and there are no trackers, analytics or third-party scripts on any page. The site doesn't use JavaScript at all.
+    </p>
+
+    <h2>What we store</h2>
+    <ul>
+        <li><strong>Your account:</strong> your email address and your password, stored only as a secure hash, so nobody (including us) can read it. If you turn on two-factor sign-in, we also store the key for your authenticator app and your recovery codes.</li>
+        <li><strong>Your nickname.</strong> This is the only name other players see. Your email is never shown to anyone.</li>
+        <li><strong>Your games:</strong> when you start and finish a quest, your time, how many hints you used, and your progress inside a run (items found, puzzles solved).</li>
+        <li><strong>Your ratings</strong> of quests you escaped from.</li>
+        <li><strong>Reports</strong> you send about a quest, with the reason you write.</li>
+        <li><strong>Quests you create:</strong> texts, rooms, zones, items and pictures. Uploaded pictures are re-saved by the site, which removes hidden data such as camera details and GPS location. If you paste a link to a picture, our server downloads it once and keeps its own copy, so the other site never sees who plays your quest.</li>
+    </ul>
+
+    <h2>What other players can see</h2>
+    <ul>
+        <li>Your nickname, your published quests and your author page.</li>
+        <li>Your best times on a quest's leaderboard (nickname, time and hints used).</li>
+        <li>The average rating of a quest and how many people rated it, but not who gave which rating.</li>
+    </ul>
+    <p>Moderators can also see reports, hide or delete quests and block accounts that break the rules.</p>
+
+    <h2>Cookies</h2>
+    <p>We only use cookies the site can't work without:</p>
+    <ul>
+        <li><strong>Sign-in cookie</strong> keeps you logged in. It expires after 8 hours without activity, and when you close the browser unless you ticked "Remember me".</li>
+        <li><strong>Form protection cookie</strong> stops other websites from submitting forms on this site in your name.</li>
+        <li><strong>Message cookie</strong> carries a short message, such as "Saved" or what happened after a click in a game, to the next page.</li>
+    </ul>
+    <p>None of them are used for tracking or advertising, so we don't ask for cookie consent.</p>
+
+    <h2>Emails</h2>
+    <p>
+        We send you email only to confirm your address and when you ask to reset your password.
+        No newsletters or marketing. Emails are delivered by Brevo, with open and click tracking turned off.
+    </p>
+
+    <h2>Who handles the data</h2>
+    <ul>
+        <li><strong>Render</strong> runs the website (Frankfurt, Germany). Like any host, it keeps short technical logs of requests, which can include your IP address.</li>
+        <li><strong>Supabase</strong> hosts the database (Frankfurt, Germany).</li>
+        <li><strong>Brevo</strong> sends the emails (EU). It only receives your email address and the message.</li>
+    </ul>
+    <p>Your IP address is also briefly used, in memory only, to limit how fast forms can be submitted. This slows down password guessing and spam.</p>
+
+    <h2>How we protect it</h2>
+    <p>
+        The whole site uses HTTPS. Passwords are hashed. After 5 wrong passwords an account is locked for 15 minutes.
+        You can turn on two-factor sign-in, and the database is not reachable from the public internet without a password.
+    </p>
+
+    <h2>Your choices</h2>
+    <ul>
+        <li>Change your nickname, email or password at any time under <a asp-area="Identity" asp-page="/Account/Manage/Index">Account</a>.</li>
+        <li>Download your account data under <a asp-area="Identity" asp-page="/Account/Manage/PersonalData">Account → Personal data</a>.</li>
+        <li>
+            Delete your account in the same place. This permanently removes your account, nickname, quests, games, ratings and reports.
+            Pictures that belonged to your quests are removed automatically the next time the site restarts, which usually happens within a day.
+        </li>
+    </ul>
+
+    <h2>How long we keep it</h2>
+    <p>
+        We keep your data while you have an account. When you delete it, it is removed from the live database straight away.
+        Our hosting providers may keep it in their backups for a short time after that.
+    </p>
+
+    <h2>Changes</h2>
+    <p>If we change how we handle data, we'll update this page and the date at the top.</p>
+</article>
