@@ -29,22 +29,6 @@ ASP.NET Core MVC (.NET 10), PostgreSQL (Supabase), no JavaScript.
 
 Tests: `dotnet test`
 
-## Run in Docker on your computer
-
-The site only works over HTTPS (its cookies require it), so the container uses the same trusted development certificate as Visual Studio.
-
-1. Export the certificate once: `dotnet dev-certs https -ep certs/escape-room.pfx -p <any-password>`
-2. Create `.env` next to this README (git-ignored):
-
-   ```
-   ConnectionStrings__DefaultConnection=Host=...;Password=...;SSL Mode=Require
-   Admin__Email=you@example.com
-   CERT_PASSWORD=<the password from step 1>
-   ```
-
-3. `docker compose up -d --build` and open https://localhost:8443. In Docker Desktop it shows up as **escape-room** with the container **escape-room-web**.
-4. After changing code, run `docker compose up -d --build` again. Stop it with `docker compose down`.
-
 ## Email (optional)
 
 Without email the site works fully, except that nobody can reset a forgotten password. To turn email on, take SMTP details from any mail service, for example:
@@ -52,7 +36,7 @@ Without email the site works fully, except that nobody can reset a forgotten pas
 - **Brevo** (free, 300 emails a day): Settings → SMTP & API gives the host `smtp-relay.brevo.com`, port 587 (use 2525 on Render's free plan, which blocks 587), a login and an SMTP key. Add your sender address under Senders.
 - **Gmail**: host `smtp.gmail.com`, port 587, your address as the user and an [app password](https://myaccount.google.com/apppasswords) (needs 2-step verification).
 
-Put them into `secrets.json` (or `.env` / hosting variables with `__`):
+Put them into `secrets.json` (or hosting variables with `__`):
 
 ```json
 "Smtp:Host": "smtp-relay.brevo.com",
@@ -78,7 +62,7 @@ Locally they go into `secrets.json`. On a host, use environment variables with `
 ## Deploy on Render
 
 1. Apply migrations to the database once from your machine: `dotnet ef database update --project Escape-room`
-2. In Render: **New → Blueprint**, pick this repository. It reads `render.yaml` (Docker, free plan, Frankfurt, health check `/health`).
+2. In Render: **New → Blueprint**, pick this repository. It reads `render.yaml` and builds the site from the `Dockerfile` (free plan, Frankfurt, health check `/health`).
 3. Render asks for the secret values (connection string, admin email, SMTP login, key and sender). Everything else is already in `render.yaml` and the `Dockerfile`.
 4. Every push to `master` redeploys. The free plan sleeps after 15 minutes without visitors; the first visit after that takes about a minute.
 
