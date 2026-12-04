@@ -25,6 +25,13 @@ Secrets go into `secrets.json` **next to the main README** (not in `%APPDATA%\Us
 }
 ```
 
+## Email (optional)
+
+Without email the site works fully, except that nobody can reset a forgotten password. With email set up, new players must click a link in a confirmation email before they can log in, and "Forgot your password?" sends a reset link. Take SMTP details from any mail service, for example:
+
+- **Brevo** (free, 300 emails a day): Settings → SMTP & API gives the host `smtp-relay.brevo.com`, port 587 (2525 on Render's free plan, which blocks 587), a login and an SMTP key. Add your sender address under Senders.
+- **Gmail**: host `smtp.gmail.com`, port 587, your address as the user and an [app password](https://myaccount.google.com/apppasswords) (needs 2-step verification).
+
 ## On the host
 
 Use environment variables with `__` instead of `:`, for example `ConnectionStrings__DefaultConnection`. On Render, the secret ones are set once in the dashboard (they're marked `sync: false` in `render.yaml`), and the rest come from `render.yaml`.

@@ -1,69 +1,69 @@
 # Escape Room
 
-Online escape rooms built by players. Upload a picture of a room, mark clickable objects on it and turn them into clues, locks, riddles, levers and hidden items. Others play against the clock and compete on the leaderboard.
+**Online escape rooms that players build themselves.** Upload a picture of a room, mark the objects on it, and turn them into clues, locks, riddles, levers and hidden items. Other players solve it against the clock and compete for the fastest escape.
 
-ASP.NET Core MVC (.NET 10), PostgreSQL (Supabase), no JavaScript.
+**Live site:** https://escape-room-1lzd.onrender.com. Free hosting sleeps when idle, so the first visit can take up to a minute.
 
-## What's inside
+![Quest catalog](docs/images/catalog.png)
 
-- **Studio**: every player builds their own quests: rooms, zones, items, combinations, close-up pictures.
-- **Zone types**: clue, item, exit, code lock, riddle (text answer), multiple choice, steps in the right order, switches. Zones can require an item and use it up.
-- **Game**: clicking the scene, inventory with examine and combine, hints with a time penalty, going back to earlier rooms, countdown, results, leaderboard, 1-5 star ratings.
-- **Moderation** (Admin role): reports, hiding quests, banning and deleting accounts.
-- **Security**: 8+ character passwords, lockout after 5 failed logins, `__Host-` cookies, CSRF checks on every form, rate limits, a strict CSP with no scripts, uploads re-encoded to WebP (strips EXIF and anything hidden), ownership checks on every edit.
+## How it works
 
-## Run locally
+### For players
+
+Pick a quest from the catalog, press **Start the clock**, and look around the room by clicking on it. Pick up items, combine them in your inventory, crack codes and riddles, and find the way into the next room before time runs out. Stuck? Take a hint, at the cost of a time penalty. Escape, see your place on the leaderboard and rate the quest.
+
+| A quest page | Inside a room |
+|---|---|
+| ![Quest page with cover, details and leaderboard](docs/images/quest-page.png) | ![Playing a room with the countdown](docs/images/playing.png) |
+
+### For authors
+
+Anyone with an account can create quests in **My quests**. No coding and no special tools: a quest is built entirely in the browser.
+
+1. Add rooms in the order players go through them, each with a picture, a short story and up to two hints.
+2. Mark clickable zones on the picture with two clicks, one for each corner.
+3. Choose what each zone does: show a clue, give an item, open a code lock or a riddle, offer a multiple choice, act as a step in a sequence or as a lever, or lead to the next room.
+4. Add items and combinations ("a brass hand and a clock face make a mended clock"), and lock zones until the player has the right item.
+5. Test-play the quest and publish it. The site checks that every room can actually be finished.
+
+![Marking zones on a room picture](docs/images/zone-editor.png)
+
+### For moderators
+
+Players can report a quest. Moderators see the reports and can hide or delete quests, and block or remove accounts that break the rules.
+
+## What makes it special
+
+- **Works in any browser, with no JavaScript at all.** The whole game runs on the server, so it's fast, light and works on phones and old devices.
+- **Built for privacy.** Players only ever see each other's nicknames. There are no trackers, analytics or ads, and uploaded photos are cleaned of hidden data such as GPS location. See the [privacy page](https://escape-room-1lzd.onrender.com/Home/Privacy).
+- **Secure by design:**
+  - email confirmation, password reset by link and optional two-factor sign-in;
+  - lockout after repeated wrong passwords;
+  - strict security headers and rate limits;
+  - every edit is checked against its owner.
+- **Fair scoring:** escape time plus a penalty for every hint, and authors can't climb their own leaderboard or rate their own quests.
+
+## Built with
+
+ASP.NET Core MVC on .NET 10, Entity Framework Core, PostgreSQL on Supabase, ASP.NET Identity, SkiaSharp for images. Hosted on Render from a Docker image, with email through Brevo.
+
+## Run it yourself
 
 1. Create `secrets.json` next to this README (it is git-ignored):
 
    ```json
    {
-     "ConnectionStrings:DefaultConnection": "Host=aws-1-eu-west-1.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.<project-ref>;Password=<password>;SSL Mode=Require",
+     "ConnectionStrings:DefaultConnection": "Host=<pooler-host>;Port=5432;Database=postgres;Username=<role>.<project-ref>;Password=<password>;SSL Mode=Require",
      "Admin:Email": "you@example.com"
    }
    ```
 
 2. Create the tables: `dotnet ef database update --project Escape-room`
-3. Run the `https` profile in Visual Studio (or `dotnet run --project Escape-room --launch-profile https`).
-4. Register with the `Admin:Email` address and restart the site: that account becomes the admin. Nobody can become admin through the site itself.
+3. Run: `dotnet run --project Escape-room --launch-profile https` (or the `https` profile in Visual Studio).
+4. Register with the `Admin:Email` address and restart the site. That account becomes the moderator.
 
 Tests: `dotnet test`
 
-## Email (optional)
+## Documentation
 
-Without email the site works fully, except that nobody can reset a forgotten password. To turn email on, take SMTP details from any mail service, for example:
-
-- **Brevo** (free, 300 emails a day): Settings → SMTP & API gives the host `smtp-relay.brevo.com`, port 587 (use 2525 on Render's free plan, which blocks 587), a login and an SMTP key. Add your sender address under Senders.
-- **Gmail**: host `smtp.gmail.com`, port 587, your address as the user and an [app password](https://myaccount.google.com/apppasswords) (needs 2-step verification).
-
-Put them into `secrets.json` (or hosting variables with `__`):
-
-```json
-"Smtp:Host": "smtp-relay.brevo.com",
-"Smtp:Port": 587,
-"Smtp:User": "your-login",
-"Smtp:Password": "your-smtp-key",
-"Smtp:From": "no-reply@your-domain"
-```
-
-Once set, new players get an email with a link they must click before they can log in, and "Forgot your password?" sends a reset link.
-
-## Settings
-
-| Setting | Required | What it does |
-|---|---|---|
-| `ConnectionStrings:DefaultConnection` | yes | PostgreSQL connection string (Supabase: use the Session pooler) |
-| `Admin:Email` | no | Account that gets the Admin role at startup |
-| `Smtp:Host`, `Smtp:Port`, `Smtp:User`, `Smtp:Password`, `Smtp:From` | no | Email for account confirmation and password reset. When set, new accounts must confirm their email |
-| `Proxy:Trusted` | on hosting | `true` behind a hosting proxy (Render, Railway): trusts its X-Forwarded headers for HTTPS and client IPs |
-
-Locally they go into `secrets.json`. On a host, use environment variables with `__` instead of `:`, for example `ConnectionStrings__DefaultConnection`.
-
-## Deploy on Render
-
-1. Apply migrations to the database once from your machine: `dotnet ef database update --project Escape-room`
-2. In Render: **New → Blueprint**, pick this repository. It reads `render.yaml` and builds the site from the `Dockerfile` (free plan, Frankfurt, health check `/health`).
-3. Render asks for the secret values (connection string, admin email, SMTP login, key and sender). Everything else is already in `render.yaml` and the `Dockerfile`.
-4. Every push to `master` redeploys. The free plan sleeps after 15 minutes without visitors; the first visit after that takes about a minute.
-
-Pictures and login keys are stored in the database, so redeploys don't lose them.
+More in [`docs`](docs/README.md): [architecture](docs/architecture.md), [quest authoring](docs/quest-authoring.md), [settings and secrets](docs/environment.md), [database](docs/database-setup.md), [deployment](docs/deployment.md) and [security](docs/security.md).
