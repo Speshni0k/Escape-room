@@ -2,7 +2,7 @@
 
 ## Accounts
 
-- Passwords: at least 8 characters, stored as ASP.NET Identity hashes.
+- Passwords: at least 8 characters with an uppercase and a lowercase Latin letter, a digit and a symbol, stored as ASP.NET Identity hashes. The register and reset forms list these rules and the browser checks them before sending (`PasswordRules`); the server checks them again.
 - After 5 wrong passwords the account is locked for 15 minutes. Identity's own login page doesn't do this, so `LockoutSignInManager` forces it.
 - Every failed login shows the same message, so the form can't be used to find out which emails are registered.
 - Email confirmation and password reset by link (when SMTP is set up). Using a reset link also confirms the email.

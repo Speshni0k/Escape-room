@@ -419,6 +419,11 @@ input.scene-img { cursor: crosshair; }
 /* Narrow centered card for password pages */
 .auth-card { max-width: 440px; margin: 2rem auto; padding: 28px; background: var(--er-surface); border: 1px solid var(--er-border); border-radius: 12px; }
 .auth-card h1 { font-size: 2.25rem; }
+/* Password rules under a new-password field; the tick needs no script: it shows when the pattern matches. */
+.password-hints { margin: .4rem 0 0; padding-left: 1.2rem; }
+.password-ok { display: none; margin: .4rem 0 0; color: var(--bs-success); }
+input:valid:not(:placeholder-shown) ~ .password-ok { display: block; }
+input:valid:not(:placeholder-shown) ~ .password-hints { display: none; }
 /* QR on a white tile: scanners need dark modules on a light background, even in the dark theme. */
 .qr-code { display: block; margin: 0 0 1rem; padding: 10px; background: #fff; border-radius: 8px; width: 210px; height: 210px; image-rendering: pixelated; }
 
