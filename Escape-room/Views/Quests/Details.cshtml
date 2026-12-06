@@ -15,24 +15,30 @@ else if (!q.IsPublished) { <div class="alert alert-warning">Draft: only you can 
 <div class="row g-4">
     <div class="col-lg-7">
         @if (q.CoverImage != null) { <img src="/images/@q.CoverImage" alt="" class="detail-cover mb-3" /> }
-        <h1 class="h2 brand-serif">@q.Title</h1>
+        <h1 class="display-5">@q.Title</h1>
         <p class="text-secondary">
             by <a asp-controller="Profile" asp-action="Author" asp-route-name="@Model.Author">@Model.Author</a>
             · created <time datetime="@q.CreatedAt.ToString("yyyy-MM-ddTHH:mmZ", System.Globalization.CultureInfo.InvariantCulture)">@q.CreatedAt.ToString("d MMMM yyyy, HH:mm", System.Globalization.CultureInfo.InvariantCulture) UTC</time>
         </p>
         @if (!string.IsNullOrWhiteSpace(q.Description)) { <p class="story">@q.Description</p> }
-        <p class="text-secondary">
-            @Model.Rooms rooms · @q.TimeLimitMinutes minutes · each hint adds @(q.HintPenaltySeconds / 60.0) min
-            <text> · </text>
-            @if (Model.Rating is double rating)
-            {
-                <span class="rating">&#9733; @rating.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</span> <text>(@Model.RatingCount @(Model.RatingCount == 1 ? "rating" : "ratings"))</text>
-            }
-            else
-            {
-                <text>No ratings yet</text>
-            }
-        </p>
+        <dl class="quest-facts">
+            <div><dt>Rooms</dt><dd>@Model.Rooms</dd></div>
+            <div><dt>Time limit</dt><dd>@q.TimeLimitMinutes min</dd></div>
+            <div><dt>Hint costs</dt><dd>+@(q.HintPenaltySeconds / 60.0) min</dd></div>
+            <div>
+                <dt>@(Model.RatingCount == 1 ? "1 rating" : $"{Model.RatingCount} ratings")</dt>
+                <dd>
+                    @if (Model.Rating is double rating)
+                    {
+                        <span class="rating">&#9733; @rating.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</span>
+                    }
+                    else
+                    {
+                        <text>None yet</text>
+                    }
+                </dd>
+            </div>
+        </dl>
 
         <div class="d-flex gap-2 flex-wrap">
             <form asp-action="Start" asp-route-id="@q.Id" method="post">
@@ -78,7 +84,8 @@ else if (!q.IsPublished) { <div class="alert alert-warning">Draft: only you can 
     </div>
 
     <div class="col-lg-5">
-        <h2 class="h5">Fastest escapes</h2>
+      <section class="leaderboard">
+        <h2>Fastest escapes</h2>
         @if (Model.Leaderboard.Count == 0)
         {
             <p class="text-secondary">Nobody has escaped yet. Be the first.</p>
@@ -100,5 +107,6 @@ else if (!q.IsPublished) { <div class="alert alert-warning">Draft: only you can 
                 </tbody>
             </table>
         }
+      </section>
     </div>
 </div>

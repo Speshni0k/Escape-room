@@ -38,7 +38,9 @@ namespace Escape_room.Security
                     || (b[0] & 0xFE) == 0xFC                         // unique local fc00::/7
                     || (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x0D && b[3] == 0xB8) // documentation 2001:db8::/32
                     || (b[0] == 0x20 && b[1] == 0x02)                // 6to4 can wrap any IPv4, including private ones
-                    || (b[0] == 0x00 && b[1] == 0x64 && b[2] == 0xFF && b[3] == 0x9B)); // NAT64 64:ff9b::/96
+                    || (b[0] == 0x00 && b[1] == 0x64 && b[2] == 0xFF && b[3] == 0x9B) // NAT64 64:ff9b::/96 and 64:ff9b:1::/48
+                    || (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x00 && b[3] == 0x00) // Teredo 2001::/32 also wraps IPv4
+                    || b.AsSpan(0, 12).IndexOfAnyExcept((byte)0) < 0);  // IPv4-compatible ::a.b.c.d (deprecated)
             }
 
             return false;

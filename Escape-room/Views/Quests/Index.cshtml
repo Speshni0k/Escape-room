@@ -6,16 +6,15 @@
     var sorts = new[] { ("new", "Newest"), ("top", "Top rated"), ("popular", "Most escaped") };
 }
 
-<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
-    <h1 class="h3 mb-0">Escape rooms</h1>
-    <nav class="d-flex gap-1" aria-label="Sort quests">
+<div class="page-head">
+    <h1>Escape rooms</h1>
+    <nav class="sort-tabs" aria-label="Sort quests">
         @foreach (var (key, label) in sorts)
         {
-            <a class="btn btn-sm @(sort == key ? "btn-primary" : "btn-outline-secondary")" asp-action="Index" asp-route-sort="@key" asp-route-q="@search"
-               aria-current="@(sort == key ? "page" : null)">@label</a>
+            <a asp-action="Index" asp-route-sort="@key" asp-route-q="@search" aria-current="@(sort == key ? "page" : null)">@label</a>
         }
     </nav>
-    <form method="get" asp-action="Index" class="d-flex gap-2 ms-auto" role="search">
+    <form method="get" asp-action="Index" class="search-form" role="search">
         <input type="hidden" name="sort" value="@sort" />
         <input type="search" name="q" value="@search" class="form-control" placeholder="Search by title" maxlength="100" aria-label="Search quests" />
         <button type="submit" class="btn btn-outline-secondary">Search</button>

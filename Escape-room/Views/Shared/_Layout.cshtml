@@ -1,29 +1,40 @@
 ﻿@using Escape_room.Security
+@{
+    var area = ViewContext.RouteData.Values["area"] as string;
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    string? Current(string? a, string c) => area == a && controller == c ? "page" : null;
+}
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0A0E0C" />
     <title>@ViewData["Title"] - Escape Room</title>
+    <link rel="preload" href="~/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Escape-room.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Head", required: false)
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand border-bottom mb-4">
-            <div class="container-fluid flex-wrap">
-                <a class="navbar-brand brand" asp-area="" asp-controller="Home" asp-action="Index">Escape Room</a>
-                <ul class="navbar-nav flex-grow-1">
+    <header class="site-header">
+        <nav class="navbar navbar-expand" aria-label="Main">
+            <div class="container flex-wrap gap-2">
+                <a class="brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="Escape Room, home">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 4H4v16h10" /><path d="M10 12h11" /><path d="M17 8l4 4-4 4" />
+                    </svg>
+                    Escape Room
+                </a>
+                <ul class="navbar-nav flex-grow-1 gap-1">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Quests" asp-action="Index">Quests</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-area="Studio" asp-controller="Quests" asp-action="Index">My quests</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Quests" asp-action="Index" aria-current="@Current(null, "Quests")">Quests</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="Studio" asp-controller="Quests" asp-action="Index" aria-current="@Current("Studio", "Quests")">My quests</a></li>
                     }
                     @if (User.IsInRole(Roles.Admin))
                     {
-                        <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Moderation" asp-action="Index">Moderation</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Moderation" asp-action="Index" aria-current="@Current("Admin", "Moderation")">Moderation</a></li>
                     }
                 </ul>
                 <partial name="_LoginPartial" />
@@ -36,9 +47,11 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-secondary">
+    <footer class="footer text-secondary">
         <div class="container">
-            &copy; 2026 Escape Room - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <span class="footer-mark">Escape Room</span>
+            <span>&copy; 2026</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
     @* The site runs without JavaScript; CSP blocks scripts and _ValidationScriptsPartial is empty. *@

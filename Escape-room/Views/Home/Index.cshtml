@@ -3,33 +3,47 @@
 }
 
 <section class="hero">
-    <h1 class="display-5 brand-serif">Find the way out.</h1>
-    <p class="lead text-secondary">Escape rooms made by players. Search every corner, crack locks, solve riddles, pull the right levers and beat the clock. Then build a room of your own and watch others try.</p>
-    <div class="d-flex gap-2 flex-wrap">
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <a class="btn btn-primary btn-lg" asp-controller="Quests" asp-action="Index">Play a quest</a>
-            <a class="btn btn-outline-secondary btn-lg" asp-area="Studio" asp-controller="Quests" asp-action="Create">Build your own</a>
-        }
-        else
-        {
-            <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Create account</a>
-            <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login">Log in</a>
-        }
+    <div class="hero-copy">
+        <h1>Find the <em>way out.</em></h1>
+        <p class="lead">Escape rooms made by players. Search every corner, crack locks, solve riddles, pull the right levers and beat the clock. Then build a room of your own and watch others try.</p>
+        <div class="hero-actions">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="Quests" asp-action="Index">Play a quest</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-area="Studio" asp-controller="Quests" asp-action="Create">Build your own</a>
+            }
+            else
+            {
+                <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Create account</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-area="Identity" asp-page="/Account/Login">Log in</a>
+            }
+        </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <div class="exit-sign">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 4H4v16h10" /><path d="M10 12h11" /><path d="M17 8l4 4-4 4" />
+            </svg>
+            <span class="exit-sign-word">EXIT</span>
+        </div>
     </div>
 </section>
 
-<section class="row g-4 mt-4">
-    <div class="col-md-4">
-        <h2 class="h5">Search the room</h2>
-        <p class="text-secondary">Click anything that looks odd. Notes, drawers, clocks and loose bricks can all hide something.</p>
-    </div>
-    <div class="col-md-4">
-        <h2 class="h5">Crack the puzzles</h2>
-        <p class="text-secondary">Code locks, riddles, multiple choice, sequences, levers and items you combine in your inventory.</p>
-    </div>
-    <div class="col-md-4">
-        <h2 class="h5">Make your own</h2>
-        <p class="text-secondary">Upload a picture, mark the objects and decide what each one does. Publish it and climb the leaderboards.</p>
-    </div>
-</section>
+<ol class="route" aria-label="How a game goes">
+    <li>
+        <h2>Search the room</h2>
+        <p>Click anything that looks odd. Notes, drawers, clocks and loose bricks can all hide something.</p>
+    </li>
+    <li>
+        <h2>Crack the puzzles</h2>
+        <p>Code locks, riddles, multiple choice, sequences, levers and items you combine in your inventory.</p>
+    </li>
+    <li>
+        <h2>Beat the clock</h2>
+        <p>Every room runs against a timer. Hints help, but each one costs you minutes on the leaderboard.</p>
+    </li>
+    <li>
+        <h2>Make your own</h2>
+        <p>Upload a picture, mark the objects and decide what each one does. Publish it and climb the leaderboards.</p>
+    </li>
+</ol>

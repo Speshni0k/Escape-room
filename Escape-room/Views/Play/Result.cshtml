@@ -5,8 +5,8 @@
     string Fmt(TimeSpan t) => $"{(int)t.TotalMinutes}:{t.Seconds:00}";
 }
 
-<div class="result-card">
-    <h1 class="h2 brand-serif">@(won ? "You escaped!" : "You didn't make it out")</h1>
+<div class="result-card @(won ? "result-won" : "result-lost")">
+    <h1>@(won ? "You escaped!" : "You didn't make it out")</h1>
     <p class="text-secondary">@Model.Quest.Title</p>
     @if (won)
     {

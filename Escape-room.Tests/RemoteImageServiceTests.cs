@@ -21,6 +21,9 @@ namespace Escape_room.Tests
         [InlineData("::ffff:127.0.0.1")]   // IPv4 loopback hidden in IPv6
         [InlineData("2002:c0a8:0101::1")]  // 6to4 wrapping 192.168.1.1
         [InlineData("64:ff9b::a00:1")]     // NAT64 wrapping 10.0.0.1
+        [InlineData("64:ff9b:1::a00:1")]   // local-use NAT64
+        [InlineData("2001:0:4136:e378::1")] // Teredo
+        [InlineData("::7f00:1")]           // IPv4-compatible 127.0.0.1
         public void BlocksInternalAddresses(string ip) => Assert.False(NetworkGuard.IsPublic(IPAddress.Parse(ip)));
 
         [Theory]
